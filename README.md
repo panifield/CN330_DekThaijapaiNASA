@@ -1,119 +1,112 @@
-Command Line Application
+# COSMIC YOU
 
-## 1. Overview
-In this group assignment, you will work collaboratively to develop a command-line application in Python that integrates with a public API (or implement your own).
+COSMIC YOU คือโปรแกรม Python แบบ command-line ที่ชวนผู้ใช้สำรวจจักรวาลในมุมสนุก ๆ ผ่าน 4 ฟีเจอร์ ได้แก่ แบบทดสอบ Cosmic Twin, ภาพดาราศาสตร์ในวันเกิดจาก NASA, การวิเคราะห์ Cosmic Compatibility และอายุบนดาวเคราะห์ต่าง ๆ
 
-You'll build this application using your chosen API that provides real-time or recent data in some areas, e.g. finance, health, or government.
+โปรเจกต์นี้ใช้ **NASA Astronomy Picture of the Day (APOD) API** สำหรับฟีเจอร์ Birth Year โดยฟีเจอร์อื่นเป็นการคำนวณหรือแบบทดสอบเพื่อความบันเทิง
 
-This assignment aims to give you practical experience in API integration, version control with Git, dependency management, and containerisation processes.
+> สถานะ: อยู่ระหว่างพัฒนา — คำสั่งและฟีเจอร์ด้านล่างคือ interface ที่ทีมตกลงจะพัฒนา
 
-## 2. Requirements
+## ฟีเจอร์
 
-### 2.1 Application:
-* Implement your application in Python
-* The application will have a command-line interface that lets users interact with it (e.g., by passing parameters to retrieve specific data)
-* The command-line interface should:
-  * have one subcommand `help` - to display available subcommands/options
-  * have one subcommand `list` - to list type of data available from your application
-  * have one feature/option for each member of your group
-  * have friendly comman-line interface, not a direct translation from your API request
-* Can run your application from docker
+| คำสั่ง | ฟีเจอร์ | ผู้รับผิดชอบ |
+| --- | --- | --- |
+| `help` | แสดงคำสั่งและวิธีใช้งาน | คนที่ 1 |
+| `list` | แสดงรายการฟีเจอร์และชนิดข้อมูล | คนที่ 1 |
+| `cosmic-twin` | Quiz เพื่อค้นหาว่าคุณเป็น Black Hole, Star, Nebula หรือ Planet | คนที่ 1 |
+| `birth-year` | ค้นหาภาพ Astronomy Picture of the Day ตามวันเกิด | คนที่ 2 |
+| `compatibility` | คำนวณความเข้ากันได้ของคนสองคนเพื่อความบันเทิง | คนที่ 3 |
+| `cosmic-age` | เปรียบเทียบอายุของคุณบนดาวเคราะห์ทั้ง 8 ดวง | คนที่ 4 |
 
-### 2.2 Version Control:
-* Use Git for version control, and collaborate on a shared repository on GitHub.
-* Use GitHub flow for branch strategy, i.e. the main branch contains your production-ready code.
-* There must be one branch called `main` for stable code
-* There must be one called named `list` for list subcommand
-* There must be one branch for each subcommand/feature of the command-line interface, one from each member of your group
+## โครงสร้างโปรเจกต์
 
-### 2.3 Container
-* Create Dockerfile(s) for your application
-* Create compose.yml for your application
+```text
+CN330_DekThaijapaiNASA/
+├── main.py                    # CLI หลักและการเรียกแต่ละฟีเจอร์
+├── features/
+│   ├── cosmic_twin.py         # Quiz Cosmic Twin
+│   ├── birth_year.py          # Birth Year
+│   ├── compatibility.py       # Cosmic Compatibility
+│   └── cosmic_age.py          # Cosmic Age
+├── api/
+│   └── nasa_api.py            # ตัวเรียก NASA APOD API
+├── utils/
+│   └── validators.py          # ตัวช่วยตรวจสอบ input (ผู้ดูแลจะตกลงร่วมกัน)
+├── requirements.txt
+├── Dockerfile
+├── compose.yml
+└── .env                       # เก็บ API key เฉพาะในเครื่อง — ห้าม commit
+```
 
-### 2.4 Documentation:
-Create a README.md file that should have clear documentation on:
-* how to set up environment
-* install dependencies
-* use the application
+## เริ่มต้นใช้งาน
 
-Include instructions on how to configure environment variables if necessary for API keys (if any).
+ต้องติดตั้ง Python 3.10 ขึ้นไปและ Git ก่อน
 
-You may use README template (standard) from The Documentation Compendium.
+```bash
+git clone https://github.com/panifield/CN330_DekThaijapaiNASA.git
+cd CN330_DekThaijapaiNASA
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
 
-### 2.5 API Selection:
-Choose any public API of your interest, see some examples from a list below.
+บน Windows ให้เปิด virtual environment ด้วย:
 
-Use your chosen API to fetch data and process it in a meaningful way for end-users.
+```powershell
+.venv\Scripts\Activate.ps1
+```
 
-#### Examples of Public APIs
-Below are some public APIs in different areas such as finance, health, government, and general data sources. Some of these may provide data relevant to Thailand, while others offer global data.
+## ตั้งค่า NASA API Key
 
-* Thailand Government Open Data Portal - https://data.go.th
-* Ministry of Commerce Public Data - https://data.moc.go.th/OpenData/Products
-* Bank of Thailand API - https://apiportal.bot.or.th/bot/public/
-* World Bank Open Data - https://data.worldbank.org
-* World Bank API - https://datahelpdesk.worldbank.org/knowledgebase/articles/889392-api-documentation
-* World Trading Data API (Stock market and financial data) - https://www.worldtradingdata.com/
-* Fixer.io (Currency conversion) - https://fixer.io
-* Open Exchange Rates API - https://openexchangerates.org/
-* Currency Exchange Rates API - https://exchangeratesapi.io/
-* Alpha Vantage (Financial markets data) - https://www.alphavantage.co
-* CoinGecko API (Cryptocurrency data) - https://www.coingecko.com/en/api
-* Yelp Fusion API (Business and restaurant data) - https://www.yelp.com/developers
-* FRED Economic Data API - https://fred.stlouisfed.org/docs/api/fred/
-* OpenWeatherMap API (Weather data) - https://openweathermap.org/api
-* UN Comtrade Database (Global trade data) - https://comtrade.un.org/data
-* NASA API (Space and science data) - https://api.nasa.gov
-* WHO (World Health Organization) Data API - https://apps.who.int/gho/data/node.resources
-* Global Health Observatory API (WHO) - https://www.who.int/data/gho/info/gho-odata-api
-* COVID-19 API (Global COVID-19 data) - https://covid19api.com
-* OpenStreetMap API (Mapping and geographic data) - https://www.openstreetmap.org
-* Global Forest Watch API (Environmental and forest data) - https://www.globalforestwatch.org
-* Open Food Facts API (Global food data) - https://world.openfoodfacts.org/data
-* OpenAQ (Air Quality Data API) - https://docs.openaq.org/
-* Open Library API (Books data) - https://openlibrary.org/developers/api
-* Google Books API - https://developers.google.com/books
-* Jikan API (Anime and manga data) - https://jikan.moe
-* Unsplash Image API - https://unsplash.com/developers
-* Thailand Energy Information (EPPO) - https://www.eppo.go.th/index.php/th/ (Requires adaptation and parsing of available data sources)
-* IP Geolocation API - https://ipgeolocation.io/documentation.html
-* OpenCage Geocoder API - https://opencagedata.com/api
-* News API (Global news) - https://newsapi.org
-* GitHub API (Repository and developer activity data) - https://docs.github.com/en/rest
-* Twitter API (Social media data) - https://developer.twitter.com/en/docs/twitter-api
-* Spotify API (Music data) - https://developer.spotify.com
+ฟีเจอร์ `birth-year` ต้องใช้ NASA API key ให้สมัคร/รับ key จาก [NASA API](https://api.nasa.gov/) แล้วสร้างไฟล์ชื่อ `.env` ที่ root ของโปรเจกต์:
 
-## 3. Deliverables
+```dotenv
+NASA_API_KEY=ใส่_API_key_ของคุณที่นี่
+```
 
-### Git Repository:
-Your group main Git repository containing:
-* `README.md` file
-* `AUTHORS` file with all members listed
-* `LICENSE` file of your choice
-* `requirements.txt` file
-* `.gitignore` file
-* `.gitattributes` file
-* all project files, structured using best practices
+ห้าม commit หรือส่งไฟล์ `.env` และ API key ขึ้น GitHub เด็ดขาด
 
-There must be NO virtual environment directory, e.g. NO venv, in any repository.
+## วิธีใช้
 
-### Python Code:
-* The complete Python codebase of your command-line application.
-* Dependencies managed via pip or other tools.
+เมื่อพัฒนาเสร็จ ให้เรียกโปรแกรมด้วยรูปแบบนี้:
 
-### Container:
-* Dockerfile(s) appropriately create docker image for your application
-* `compose.yml` file to provide environment to run your application
+```bash
+python main.py help
+python main.py list
+python main.py cosmic-twin
+python main.py birth-year
+python main.py compatibility
+python main.py cosmic-age
+```
 
-### Documentation:
-A user friendly and complete `README.md` file including:
-* Overview of the application.
-* Setup instructions, including Poetry dependencies.
-* Steps to run the application and use its features.
-* Instructions on obtaining and configuring API keys (if required).
+## ใช้งานด้วย Docker
 
-### Presentation:
-A short (5 - 10 minute) presentation of your project, explaining:
-* your API choice
-* application functionality
-* team contributions
+หลังจากเพิ่ม `Dockerfile` และ `compose.yml` แล้ว ให้รัน:
+
+```bash
+docker compose up --build
+```
+
+## ข้อตกลงการพัฒนา
+
+- `main` คือ branch ที่พร้อมใช้งานเสมอ
+- ทุกคนพัฒนางานใน branch ของตัวเองและเปิด Pull Request ก่อน merge เข้า `main`
+- ห้ามแก้ `main.py` พร้อมกันโดยไม่แจ้ง Leader
+- แต่ละไฟล์ฟีเจอร์จะ export ฟังก์ชัน entry point ดังนี้ เพื่อให้ `main.py` เรียกใช้ได้ตรงกัน:
+
+```python
+# features/cosmic_twin.py
+def run_cosmic_twin() -> None: ...
+
+# features/birth_year.py
+def run_birth_year() -> None: ...
+
+# features/compatibility.py
+def run_compatibility() -> None: ...
+
+# features/cosmic_age.py
+def run_cosmic_age() -> None: ...
+```
+
+## ทีมงาน
+
+ดูรายละเอียดการแบ่งงานและ checklist ได้ที่ [flow_task.md](flow_task.md)

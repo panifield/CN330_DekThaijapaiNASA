@@ -4,11 +4,11 @@
 
 ## Phase 0 — ตกลงงานและเตรียม Repository (วันแรก)
 
-- [ ] **คนที่ 1 — Leader:** สร้าง/ตรวจ GitHub repository และเพิ่มสมาชิกในทีม
-- [ ] **คนที่ 1 — Leader:** สร้าง branch ที่ requirement กำหนด: `main` และ `list`
-- [ ] **คนที่ 1 — Leader:** สร้าง branch ฟีเจอร์: `feature/cosmic-twin`, `feature/birth-year`, `feature/compatibility`, `feature/cosmic-age`
-- [ ] **คนที่ 1 — Leader:** สร้างโครงสร้างโฟลเดอร์ `features/`, `api/`, `utils/` พร้อมไฟล์ `__init__.py`
-- [ ] **คนที่ 1 — Leader:** แจ้งข้อตกลง interface ให้ทุกคน: แต่ละฟีเจอร์ต้องมีฟังก์ชันหลักที่รับผิดชอบ input/แสดง output ได้เมื่อถูกเรียกจาก `main.py`
+- [x] **คนที่ 1 — Leader:** สร้าง/ตรวจ GitHub repository แล้ว — repository คือ `panifield/CN330_DekThaijapaiNASA` *(การเพิ่มสมาชิกต้องทำผ่านสิทธิ์ GitHub ของเจ้าของ repository)*
+- [x] **คนที่ 1 — Leader:** สร้าง branch ที่ requirement กำหนด: `main` และ `list`
+- [x] **คนที่ 1 — Leader:** สร้าง branch ฟีเจอร์: `feature/cosmic-twin`, `feature/birth-year`, `feature/compatibility`, `feature/cosmic-age`
+- [x] **คนที่ 1 — Leader:** สร้างโครงสร้างโฟลเดอร์ `features/`, `api/`, `utils/` พร้อมไฟล์ `__init__.py`
+- [x] **คนที่ 1 — Leader:** บันทึกข้อตกลง interface ใน README: ฟีเจอร์ทุกตัวต้อง export `run_<feature>() -> None` เพื่อให้ `main.py` เรียกใช้ได้ตรงกัน
 - [ ] **ทุกคน:** clone repository, checkout branch ของตัวเอง และยืนยันว่า push/เปิด PR ได้
 - [ ] **ทุกคน:** ตกลงชื่อคำสั่ง CLI ที่จะใช้: `help`, `list`, `cosmic-twin`, `birth-year`, `compatibility`, `cosmic-age`
 
