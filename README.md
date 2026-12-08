@@ -63,6 +63,12 @@ pip install -r requirements.txt
 NASA_API_KEY=ใส่_API_key_ของคุณที่นี่
 ```
 
+เริ่มจากคัดลอกไฟล์ตัวอย่าง แล้วแทนที่ค่าตัวอย่างด้วย key ของตัวเอง:
+
+```bash
+cp .env.example .env
+```
+
 ห้าม commit หรือส่งไฟล์ `.env` และ API key ขึ้น GitHub เด็ดขาด
 
 ## วิธีใช้
