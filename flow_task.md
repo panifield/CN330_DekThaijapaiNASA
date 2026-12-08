@@ -1,0 +1,105 @@
+# COSMIC YOU — Timeline งานและ Checklist ทีม
+
+> หลักการ: ทำงานใน branch ของตนเอง, commit งานเป็นระยะ, ทดสอบก่อนเปิด Pull Request (PR) และ **ห้ามใส่ NASA API Key ลง GitHub**
+
+## Phase 0 — ตกลงงานและเตรียม Repository (วันแรก)
+
+- [ ] **คนที่ 1 — Leader:** สร้าง/ตรวจ GitHub repository และเพิ่มสมาชิกในทีม
+- [ ] **คนที่ 1 — Leader:** สร้าง branch ที่ requirement กำหนด: `main` และ `list`
+- [ ] **คนที่ 1 — Leader:** สร้าง branch ฟีเจอร์: `feature/cosmic-twin`, `feature/birth-year`, `feature/compatibility`, `feature/cosmic-age`
+- [ ] **คนที่ 1 — Leader:** สร้างโครงสร้างโฟลเดอร์ `features/`, `api/`, `utils/` พร้อมไฟล์ `__init__.py`
+- [ ] **คนที่ 1 — Leader:** แจ้งข้อตกลง interface ให้ทุกคน: แต่ละฟีเจอร์ต้องมีฟังก์ชันหลักที่รับผิดชอบ input/แสดง output ได้เมื่อถูกเรียกจาก `main.py`
+- [ ] **ทุกคน:** clone repository, checkout branch ของตัวเอง และยืนยันว่า push/เปิด PR ได้
+- [ ] **ทุกคน:** ตกลงชื่อคำสั่ง CLI ที่จะใช้: `help`, `list`, `cosmic-twin`, `birth-year`, `compatibility`, `cosmic-age`
+
+**เสร็จ Phase นี้ก่อน:** ทุกคนเริ่มเขียนโค้ดใน branch ตัวเองได้
+
+## Phase 1 — วางระบบขั้นต่ำที่ทุกงานพึ่งพา (วัน 1–2)
+
+- [ ] **คนที่ 1 — Leader:** สร้าง `main.py` แบบเริ่มต้น และวาง CLI/เมนูหลัก
+- [ ] **คนที่ 1 — Leader:** ทำคำสั่ง `help` เพื่อแสดงคำสั่งและวิธีใช้
+- [ ] **คนที่ 1 — Leader:** ทำคำสั่ง `list` เพื่อแสดงประเภทข้อมูล/ฟีเจอร์ที่แอปรองรับ แล้วเปิด PR จาก branch `list`
+- [ ] **คนที่ 4:** สร้าง `.gitignore` เพื่อกัน `venv/`, `.env`, `__pycache__/` และไฟล์ลับไม่ให้ขึ้น Git
+- [ ] **คนที่ 4:** สร้าง `requirements.txt` เวอร์ชันเริ่มต้น
+- [ ] **คนที่ 2:** สมัคร/ขอ NASA API Key และบันทึกไว้เฉพาะใน `.env` ภายในเครื่อง
+- [ ] **คนที่ 2:** ทดลองเรียก NASA APOD API และสรุป endpoint/ตัวแปรแวดล้อมที่ต้องใช้ให้ Leader
+- [ ] **คนที่ 3:** ออกแบบสูตรคะแนนและเกณฑ์ผลลัพธ์ Compatibility
+- [ ] **คนที่ 4:** รวบรวมค่า orbital period ของดาวเคราะห์ทั้ง 8 ดวง พร้อมแหล่งอ้างอิงสำหรับการคำนวณ
+
+**เสร็จ Phase นี้ก่อน:** Leader มี CLI เริ่มต้น, ทีมรู้รูปแบบการเชื่อมฟีเจอร์, และ NASA API ใช้งานได้
+
+## Phase 2 — พัฒนาฟีเจอร์แยกกัน (วัน 2–4, ทำพร้อมกันได้)
+
+### คนที่ 1 — Cosmic Twin
+
+- [ ] สร้าง `features/cosmic_twin.py`
+- [ ] เขียนคำถาม Quiz 5–8 ข้อ พร้อมตัวเลือก
+- [ ] สร้างระบบเก็บ/รวมคะแนน
+- [ ] กำหนดผลลัพธ์ 4 แบบ: Black Hole, Star, Nebula, Planet
+- [ ] แสดงผลพร้อมคำอธิบายที่อ่านง่าย
+- [ ] ทดสอบอย่างน้อย 4 ชุดคำตอบให้ได้ผลลัพธ์ครบทุกประเภท
+- [ ] เปิด PR: `feature/cosmic-twin` → `main`
+
+### คนที่ 2 — Birth Year และ NASA API
+
+- [ ] สร้าง `api/nasa_api.py` สำหรับเรียก NASA APOD API
+- [ ] สร้าง `features/birth_year.py`
+- [ ] รับและตรวจสอบวันเกิดของผู้ใช้
+- [ ] ดึง/แสดงชื่อภาพ, วันที่, คำอธิบาย และ URL ภาพจาก NASA
+- [ ] จัดการ API key หาย, API ไม่ตอบสนอง และวันที่ไม่มีข้อมูล
+- [ ] เขียนข้อมูล API key และตัวแปร environment สำหรับ README
+- [ ] เปิด PR: `feature/birth-year` → `main`
+
+### คนที่ 3 — Cosmic Compatibility
+
+- [ ] สร้าง `features/compatibility.py`
+- [ ] รับและตรวจสอบวันเกิดของผู้ใช้ 2 คน
+- [ ] คำนวณ Compatibility score
+- [ ] แสดงผลตามเกณฑ์: Cosmic Soulmates / Perfect Orbit / Distant Stars / Different Galaxies
+- [ ] เพิ่มข้อความอธิบายหรือชื่อคู่ดาว
+- [ ] ทดสอบวันเกิดหลายกรณี รวมถึง input ผิด
+- [ ] สร้าง `AUTHORS` และเลือก/เพิ่ม `LICENSE`
+- [ ] เปิด PR: `feature/compatibility` → `main`
+
+### คนที่ 4 — Cosmic Age และ Docker
+
+- [ ] สร้าง `features/cosmic_age.py`
+- [ ] รับและตรวจสอบวันเกิด (รวมถึงวันในอนาคต)
+- [ ] คำนวณอายุเป็นวันบนโลก
+- [ ] แปลงเป็นอายุของดาวเคราะห์ทั้ง 8 ดวง
+- [ ] แสดงผลลัพธ์เป็นตารางที่อ่านง่าย
+- [ ] สร้าง `Dockerfile`
+- [ ] สร้าง `compose.yml`
+- [ ] ทดสอบรันแอปใน Docker
+- [ ] เปิด PR: `feature/cosmic-age` → `main`
+
+## Phase 3 — รวมระบบและทดสอบ (วัน 4–5)
+
+- [ ] **สมาชิกแต่ละคน:** ตรวจโค้ดตัวเอง, resolve comment ใน PR และแจ้ง Leader เมื่อพร้อม merge
+- [ ] **คนที่ 1 — Leader:** review/merge PR ของทุกฟีเจอร์ทีละอันเข้า `main`
+- [ ] **คนที่ 1 — Leader:** เชื่อม `cosmic-twin`, `birth-year`, `compatibility`, `cosmic-age` เข้ากับ `main.py`
+- [ ] **คนที่ 1 — Leader:** แก้ import path, command name และ merge conflict ที่เกิดจากการรวมงาน
+- [ ] **ทุกคน:** ทดสอบคำสั่ง `help` และ `list`
+- [ ] **ทุกคน:** ทดสอบทั้ง 4 ฟีเจอร์ด้วย input ปกติและ input ผิด
+- [ ] **คนที่ 2:** ทดสอบ error ของ NASA API/ไม่มี API key
+- [ ] **คนที่ 4:** ทดสอบ `docker compose up --build` และแจ้งปัญหา dependency ให้ทีม
+- [ ] **คนที่ 1 — Leader:** ยืนยันว่าโปรแกรมรันจาก CLI และจาก Docker ได้ก่อน freeze โค้ด
+
+## Phase 4 — เอกสารและส่งงาน (วันสุดท้าย)
+
+- [ ] **คนที่ 1:** เขียน README ส่วน Overview, โครงสร้างโปรเจกต์, วิธีติดตั้ง และตัวอย่างการใช้ทุกคำสั่ง
+- [ ] **คนที่ 2:** เติม README ส่วน NASA API, การขอ API key และการตั้งค่า environment variable
+- [ ] **คนที่ 3:** ตรวจ `AUTHORS` ให้มีสมาชิกครบ และตรวจ `LICENSE`
+- [ ] **คนที่ 4:** ตรวจ `requirements.txt`, `.gitignore`, `.gitattributes`, `Dockerfile`, `compose.yml`
+- [ ] **ทุกคน:** ตรวจว่า repository ไม่มี `venv/`, `.env`, API key หรือไฟล์ขยะ
+- [ ] **ทุกคน:** ตรวจ README ตั้งแต่ clone → install → run ได้จริงตามคำสั่งที่เขียน
+- [ ] **คนที่ 1 — Leader:** ตรวจ deliverables รอบสุดท้ายและ merge ทุกอย่างเข้า `main`
+- [ ] **ทุกคน:** เตรียม presentation 5–10 นาที: API ที่เลือก, ฟีเจอร์, และ contribution ของแต่ละคน
+
+## เกณฑ์พร้อมส่ง
+
+- [ ] `main` เป็นเวอร์ชันที่รันได้และผ่านการทดสอบ
+- [ ] มี branch `list` และ branch ฟีเจอร์ของสมาชิกตาม requirement
+- [ ] CLI มี `help`, `list` และครบ 4 ฟีเจอร์
+- [ ] รันได้ทั้งในเครื่องและผ่าน Docker
+- [ ] README, AUTHORS, LICENSE, requirements, Docker และไฟล์ Git configuration ครบ
