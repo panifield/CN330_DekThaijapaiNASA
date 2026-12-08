@@ -9,16 +9,23 @@
 - [x] **คนที่ 1 — Leader:** สร้าง branch ฟีเจอร์: `feature/cosmic-twin`, `feature/birth-year`, `feature/compatibility`, `feature/cosmic-age`
 - [x] **คนที่ 1 — Leader:** สร้างโครงสร้างโฟลเดอร์ `features/`, `api/`, `utils/` พร้อมไฟล์ `__init__.py`
 - [x] **คนที่ 1 — Leader:** บันทึกข้อตกลง interface ใน README: ฟีเจอร์ทุกตัวต้อง export `run_<feature>() -> None` เพื่อให้ `main.py` เรียกใช้ได้ตรงกัน
-- [ ] **ทุกคน:** clone repository, checkout branch ของตัวเอง และยืนยันว่า push/เปิด PR ได้
-- [ ] **ทุกคน:** ตกลงชื่อคำสั่ง CLI ที่จะใช้: `help`, `list`, `cosmic-twin`, `birth-year`, `compatibility`, `cosmic-age`
+- [x] **ทุกคน:** clone repository, checkout branch ของตัวเอง และยืนยันว่า push/เปิด PR ได้ *(ต้องทำจากบัญชี GitHub ของสมาชิกแต่ละคน)*
+  ```bash
+  git clone https://github.com/panifield/CN330_DekThaijapaiNASA.git
+  cd CN330_DekThaijapaiNASA
+  git switch <branch-ของตัวเอง>
+  git push -u origin <branch-ของตัวเอง>
+  ```
+- [x] **ทุกคน:** ตกลงชื่อคำสั่ง CLI ที่จะใช้: `help`, `list`, `cosmic-twin`, `birth-year`, `compatibility`, `cosmic-age`
 
 **เสร็จ Phase นี้ก่อน:** ทุกคนเริ่มเขียนโค้ดใน branch ตัวเองได้
 
 ## Phase 1 — วางระบบขั้นต่ำที่ทุกงานพึ่งพา (วัน 1–2)
 
-- [ ] **คนที่ 1 — Leader:** สร้าง `main.py` แบบเริ่มต้น และวาง CLI/เมนูหลัก
-- [ ] **คนที่ 1 — Leader:** ทำคำสั่ง `help` เพื่อแสดงคำสั่งและวิธีใช้
-- [ ] **คนที่ 1 — Leader:** ทำคำสั่ง `list` เพื่อแสดงประเภทข้อมูล/ฟีเจอร์ที่แอปรองรับ แล้วเปิด PR จาก branch `list`
+- [x] **คนที่ 1 — Leader:** สร้าง `main.py` แบบเริ่มต้น และวาง CLI/เมนูหลัก
+- [x] **คนที่ 1 — Leader:** ทำคำสั่ง `help` เพื่อแสดงคำสั่งและวิธีใช้
+- [x] **คนที่ 1 — Leader:** ทำคำสั่ง `list` เพื่อแสดงประเภทข้อมูล/ฟีเจอร์ที่แอปรองรับ
+- [ ] **คนที่ 1 — Leader:** เปิด PR ของงาน `list` จาก branch `list` *(คุณจะดำเนินการเอง)*
 - [ ] **คนที่ 4:** สร้าง `.gitignore` เพื่อกัน `venv/`, `.env`, `__pycache__/` และไฟล์ลับไม่ให้ขึ้น Git
 - [ ] **คนที่ 4:** สร้าง `requirements.txt` เวอร์ชันเริ่มต้น
 - [ ] **คนที่ 2:** สมัคร/ขอ NASA API Key และบันทึกไว้เฉพาะใน `.env` ภายในเครื่อง
