@@ -1,6 +1,7 @@
 """Tests for features.cosmic_twin — รันด้วย: python -m unittest tests.test_cosmic_twin."""
 
 import unittest
+from dataclasses import dataclass
 
 from features.cosmic_twin import PLANETS, QUESTIONS, calculate_scores, determine_solar_twin, format_result, run_cosmic_twin
 
@@ -18,6 +19,14 @@ COMBINATION_ANSWERS = {
     "neptune": [2, 3, 2, 3, 2, 3],
     "pluto": [4, 6, 4, 6, 4, 6],
 }
+
+
+@dataclass(frozen=True)
+class FakeNasaImage:
+    title: str = "Jupiter in NASA Archive"
+    description: str = "A NASA image of Jupiter with its atmospheric bands."
+    preview_url: str | None = "https://images.example.test/jupiter.jpg"
+    page_url: str = "https://images.nasa.gov/details/example-jupiter"
 
 
 class QuizStructureTests(unittest.TestCase):
@@ -56,6 +65,24 @@ class DisplayTests(unittest.TestCase):
         run_cosmic_twin(input_fn=lambda _prompt: next(answers), output_fn=output.append)
         self.assertTrue(any("กรุณาเลือก" in line for line in output))
         self.assertTrue(any("ดาวพฤหัสบดี (Jupiter)" in line for line in output))
+
+    def test_quiz_shows_nasa_image_for_the_result(self):
+        answers = iter(map(str, PRIMARY_ANSWERS["jupiter"]))
+        output: list[str] = []
+        requested_planets: list[str] = []
+
+        def fake_search(planet_name: str) -> FakeNasaImage:
+            requested_planets.append(planet_name)
+            return FakeNasaImage()
+
+        run_cosmic_twin(
+            input_fn=lambda _prompt: next(answers),
+            output_fn=output.append,
+            image_search=fake_search,
+        )
+        self.assertEqual(requested_planets, ["Jupiter"])
+        self.assertTrue(any("NASA Image for Jupiter" in line for line in output))
+        self.assertTrue(any("Jupiter in NASA Archive" in line for line in output))
 
     def test_user_can_quit_quiz(self):
         output: list[str] = []
