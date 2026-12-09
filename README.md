@@ -55,21 +55,30 @@ pip install -r requirements.txt
 .venv\Scripts\Activate.ps1
 ```
 
-## ตั้งค่า NASA API Key
+## NASA APOD API
 
-ฟีเจอร์ `birth-year` ต้องใช้ NASA API key ให้สมัคร/รับ key จาก [NASA API](https://api.nasa.gov/) แล้วสร้างไฟล์ชื่อ `.env` ที่ root ของโปรเจกต์:
+ฟีเจอร์ `birth-year` ใช้ NASA APOD Basic API ผ่าน HTTP GET โดยระบุวันที่ใน path รูปแบบ `YYMMDD`:
+
+```text
+https://science.nasa.gov/wp-json/wp/v2/apod-basic/{YYMMDD}
+```
+
+API key เป็น optional สำหรับ implementation ปัจจุบัน หากต้องการกำหนด key ให้ใส่ `NASA_API_KEY` ในไฟล์ `.env` ที่ root:
 
 ```dotenv
 NASA_API_KEY=ใส่_API_key_ของคุณที่นี่
 ```
 
-เริ่มจากคัดลอกไฟล์ตัวอย่าง แล้วแทนที่ค่าตัวอย่างด้วย key ของตัวเอง:
+หากไม่กำหนดหรือเว้นค่าว่าง ระบบจะส่ง request โดยไม่มี API key 
 
-```bash
-cp .env.example .env
-```
+### ข้อควรระวัง
 
-ห้าม commit หรือส่งไฟล์ `.env` และ API key ขึ้น GitHub เด็ดขาด
+- เก็บไฟล์ .env ไว้เฉพาะในเครื่องของตนเอง
+
+- ห้าม commit หรือ push ไฟล์ .env ขึ้น Git
+
+- ตรวจสอบว่า .env ถูกเพิ่มไว้ใน .gitignore แล้ว
+
 
 ## วิธีใช้
 
