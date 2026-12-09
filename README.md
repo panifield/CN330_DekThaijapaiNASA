@@ -12,7 +12,7 @@ COSMIC YOU คือโปรแกรม Python แบบ command-line ที�
 | --- | --- | --- |
 | `help` | แสดงคำสั่งและวิธีใช้งาน | คนที่ 1 |
 | `list` | แสดงรายการฟีเจอร์และชนิดข้อมูล | คนที่ 1 |
-| `cosmic-twin` | Quiz เพื่อค้นหาว่าคุณเป็น Black Hole, Star, Nebula หรือ Planet | คนที่ 1 |
+| `cosmic-twin` | Quiz 6 ตัวเลือกต่อข้อ เพื่อค้นหาดาวคู่ใจ 9 ดวง: Mercury ถึง Pluto | คนที่ 1 |
 | `birth-year` | ค้นหาภาพ Astronomy Picture of the Day ตามวันเกิด | คนที่ 2 |
 | `compatibility` | คำนวณความเข้ากันได้ของคนสองคนเพื่อความบันเทิง | คนที่ 3 |
 | `cosmic-age` | เปรียบเทียบอายุของคุณบนดาวเคราะห์ทั้ง 8 ดวง | คนที่ 4 |
