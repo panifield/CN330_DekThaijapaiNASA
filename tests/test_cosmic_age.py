@@ -11,6 +11,7 @@ from features.cosmic_age import (
     earth_days_since,
     format_age_table,
     parse_birth_date,
+    split_planet_age,
 )
 
 TODAY = date(2026, 12, 9)
@@ -76,7 +77,33 @@ class AgeCalculationTests(unittest.TestCase):
         self.assertEqual(days_until_next_birthday(80, "Mercury"), round(period - 80))
 
 
+class SplitPlanetAgeTests(unittest.TestCase):
+    def test_mercury_years_and_days(self):
+        self.assertEqual(split_planet_age(100, "Mercury"), (1, 12))
+
+    def test_zero_days(self):
+        self.assertEqual(split_planet_age(0, "Earth"), (0, 0))
+
+    def test_less_than_one_orbit(self):
+        self.assertEqual(split_planet_age(8246, "Neptune"), (0, 8246))
+
+    def test_parts_add_up_for_every_planet(self):
+        days = 8246
+        for planet, period in PLANET_ORBITAL_PERIODS.items():
+            with self.subTest(planet=planet):
+                years, remaining = split_planet_age(days, planet)
+                self.assertLess(remaining, period)
+                self.assertLessEqual(years * period + remaining, days)
+                self.assertGreater(years * period + remaining + 1, days)
+
+
 class TableTests(unittest.TestCase):
+    def test_shows_years_and_days(self):
+        days = 8246
+        table = format_age_table(days, calculate_planet_ages(days))
+        self.assertIn("93 ปี 64 วัน", table)
+        self.assertNotIn("93.74", table)
+
     def test_rows_are_aligned(self):
         days = 8000
         table = format_age_table(days, calculate_planet_ages(days))

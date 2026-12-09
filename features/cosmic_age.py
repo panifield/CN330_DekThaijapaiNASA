@@ -77,6 +77,12 @@ def days_until_next_birthday(days: int, planet: str) -> int:
     return max(1, round(remaining))
 
 
+def split_planet_age(days: int, planet: str) -> tuple[int, int]:
+    """แยกอายุบนดาวเป็น (จำนวนปีเต็มของดาว, เศษที่เหลือเป็นวันบนโลก)."""
+    full_years, remainder = divmod(days, PLANET_ORBITAL_PERIODS[planet])
+    return int(full_years), int(remainder)
+
+
 def _display_width(text: str) -> int:
     """ความกว้างของข้อความบนจอ โดยไม่นับสระ/วรรณยุกต์ไทยที่ซ้อนบนล่าง."""
     width = 0
@@ -94,15 +100,17 @@ def _pad(text: str, width: int, align: str = "left") -> str:
 
 def format_age_table(days: int, ages: dict[str, float]) -> str:
     """สร้างตารางเปรียบเทียบอายุบนดาวเคราะห์แต่ละดวง."""
-    headers = ("ดาวเคราะห์", "อายุ (ปีของดาว)", "วันเกิดครั้งถัดไปอีก")
-    rows = [
-        (
-            f"{PLANET_THAI_NAMES[planet]} ({planet})",
-            f"{age:,.2f}",
-            f"{days_until_next_birthday(days, planet):,} วัน",
+    headers = ("ดาวเคราะห์", "อายุบนดาวนั้น", "วันเกิดครั้งถัดไปอีก")
+    rows = []
+    for planet in ages:
+        years, remaining_days = split_planet_age(days, planet)
+        rows.append(
+            (
+                f"{PLANET_THAI_NAMES[planet]} ({planet})",
+                f"{years:,} ปี {remaining_days:,} วัน",
+                f"{days_until_next_birthday(days, planet):,} วัน",
+            )
         )
-        for planet, age in ages.items()
-    ]
 
     widths = [
         max(_display_width(row[column]) for row in [headers, *rows])
@@ -153,6 +161,7 @@ def run_cosmic_age(today: date | None = None) -> None:
 
     print(f"\nเกิดวันที่ {birth.isoformat()} — คุณมีชีวิตบนโลกมาแล้ว {days:,} วัน\n")
     print(format_age_table(days, ages))
+    print('* "วัน" ในตารางนับเป็นวันบนโลก')
 
     mercury_birthdays = int(ages["Mercury"])
     print(f"\n☀ บนดาวพุธ คุณผ่านวันเกิดมาแล้ว {mercury_birthdays:,} ครั้ง!")
