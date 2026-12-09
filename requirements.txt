@@ -6,3 +6,5 @@ requests>=2.31,<3
 
 # ใช้อ่าน NASA_API_KEY จากไฟล์ .env
 python-dotenv>=1.0,<2
+
+astronomy-engine
