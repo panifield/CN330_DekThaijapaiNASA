@@ -3,10 +3,22 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Callable, Sequence
+from typing import Callable, Protocol, Sequence
 
 InputFunction = Callable[[str], str]
 OutputFunction = Callable[[str], None]
+
+
+class ImageSearchResult(Protocol):
+    """ข้อมูลขั้นต่ำของภาพ NASA ที่ใช้แสดงท้าย Quiz."""
+
+    title: str
+    description: str
+    preview_url: str | None
+    page_url: str
+
+
+ImageSearchFunction = Callable[[str], ImageSearchResult | None]
 
 
 @dataclass(frozen=True)
@@ -126,7 +138,58 @@ def format_result(scores: dict[str, int]) -> str:
     )
 
 
-def run_cosmic_twin(input_fn: InputFunction = input, output_fn: OutputFunction = print) -> None:
+def _shorten(text: str, limit: int = 220) -> str:
+    """ตัดคำอธิบายยาวสำหรับการแสดงผลใน terminal."""
+    return text if len(text) <= limit else f"{text[:limit].rsplit(' ', 1)[0]}..."
+
+
+def show_nasa_image(
+    planet: Planet,
+    output_fn: OutputFunction,
+    image_search: ImageSearchFunction | None = None,
+) -> None:
+    """ค้นและแสดงภาพ NASA ที่เกี่ยวกับดาวผลลัพธ์ โดยไม่ทำให้ Quiz ล้มเมื่อ API มีปัญหา."""
+    if image_search is None:
+        try:
+            from api.nasa_images import NasaImageError, search_planet_image
+
+            image_search = search_planet_image
+        except ModuleNotFoundError:
+            output_fn("\n📷 ข้ามภาพ NASA: ยังไม่ได้ติดตั้ง dependency ของโปรเจกต์")
+            return
+        except ImportError:
+            output_fn("\n📷 ข้ามภาพ NASA: ไม่สามารถโหลดตัวเชื่อมต่อ API ได้")
+            return
+
+        try:
+            image = image_search(planet.name)
+        except NasaImageError as error:
+            output_fn(f"\n📷 โหลดภาพ NASA ของ {planet.name} ไม่สำเร็จ: {error}")
+            return
+    else:
+        try:
+            image = image_search(planet.name)
+        except Exception:
+            output_fn(f"\n📷 โหลดภาพ NASA ของ {planet.name} ไม่สำเร็จ")
+            return
+
+    if image is None:
+        output_fn(f"\n📷 ไม่พบภาพ NASA สำหรับ {planet.name} ในขณะนี้")
+        return
+
+    output_fn(f"\n📷 NASA Image for {planet.name}")
+    output_fn(f"ชื่อภาพ: {image.title}")
+    output_fn(f"คำอธิบาย: {_shorten(image.description)}")
+    if image.preview_url:
+        output_fn(f"ลิงก์ภาพ: {image.preview_url}")
+    output_fn(f"หน้า NASA: {image.page_url}")
+
+
+def run_cosmic_twin(
+    input_fn: InputFunction = input,
+    output_fn: OutputFunction = print,
+    image_search: ImageSearchFunction | None = None,
+) -> None:
     """Entry point ของคำสั่ง `cosmic-twin` (เรียกจาก main.py)."""
     output_fn("\n🪐 YOUR SOLAR TWIN — ค้นหาดาวคู่ใจของคุณในระบบสุริยะ")
     output_fn("ตอบคำถาม 6 ข้อ โดยแต่ละข้อมี 6 ตัวเลือก")
@@ -137,7 +200,10 @@ def run_cosmic_twin(input_fn: InputFunction = input, output_fn: OutputFunction =
             output_fn("\nออกจาก Solar Twin แล้ว แล้วพบกันใหม่ในจักรวาล ✨")
             return
         answers.append(answer)
-    output_fn(format_result(calculate_scores(answers)))
+    scores = calculate_scores(answers)
+    solar_twin = determine_solar_twin(scores)
+    output_fn(format_result(scores))
+    show_nasa_image(solar_twin, output_fn, image_search)
 
 
 if __name__ == "__main__":

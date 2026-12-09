@@ -93,6 +93,8 @@ python main.py compatibility
 python main.py cosmic-age
 ```
 
+หลังได้ผลจาก `cosmic-twin` โปรแกรมจะค้นภาพจริงของดาวผลลัพธ์จาก NASA Image and Video Library แล้วแสดงชื่อภาพ คำอธิบาย และลิงก์ NASA โดยไม่ต้องใช้ API key หากเครือข่ายหรือ API ใช้งานไม่ได้ Quiz จะยังแสดงผลตามปกติ
+
 ## ใช้งานด้วย Docker
 
 หลังจากเพิ่ม `Dockerfile` และ `compose.yml` แล้ว ให้รัน:
