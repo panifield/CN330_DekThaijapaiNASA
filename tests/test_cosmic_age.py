@@ -2,19 +2,29 @@
 
 import unittest
 from datetime import date
+from unittest.mock import patch
 
+from api.jpl_horizons import PlanetData
 from features.cosmic_age import (
-    PLANET_ORBITAL_PERIODS,
+    FALLBACK_ORBITAL_PERIODS,
+    PlanetInfo,
     _display_width,
     calculate_planet_ages,
     days_until_next_birthday,
     earth_days_since,
     format_age_table,
+    load_planet_info,
     parse_birth_date,
     split_planet_age,
 )
 
 TODAY = date(2026, 12, 9)
+PERIODS = FALLBACK_ORBITAL_PERIODS
+
+
+def make_info(distances=None):
+    distances = distances or {planet: None for planet in PERIODS}
+    return PlanetInfo(periods=dict(PERIODS), distances_km=distances)
 
 
 class ParseBirthDateTests(unittest.TestCase):
@@ -57,56 +67,90 @@ class AgeCalculationTests(unittest.TestCase):
         self.assertEqual(earth_days_since(date(2026, 12, 1), TODAY), 8)
 
     def test_has_all_eight_planets(self):
-        self.assertEqual(len(calculate_planet_ages(1000)), 8)
+        self.assertEqual(len(calculate_planet_ages(1000, PERIODS)), 8)
 
     def test_earth_age_matches_calendar_years(self):
         days = earth_days_since(date(2004, 12, 9), TODAY)
-        self.assertAlmostEqual(calculate_planet_ages(days)["Earth"], 22.0, delta=0.01)
+        self.assertAlmostEqual(calculate_planet_ages(days, PERIODS)["Earth"], 22.0, delta=0.01)
 
     def test_inner_planets_give_older_ages(self):
-        ages = calculate_planet_ages(8000)
+        ages = calculate_planet_ages(8000, PERIODS)
         self.assertGreater(ages["Mercury"], ages["Earth"])
         self.assertGreater(ages["Earth"], ages["Neptune"])
 
     def test_zero_days(self):
-        self.assertTrue(all(age == 0 for age in calculate_planet_ages(0).values()))
+        self.assertTrue(all(age == 0 for age in calculate_planet_ages(0, PERIODS).values()))
 
     def test_days_until_next_birthday(self):
-        period = PLANET_ORBITAL_PERIODS["Mercury"]
-        self.assertEqual(days_until_next_birthday(0, "Mercury"), round(period))
-        self.assertEqual(days_until_next_birthday(80, "Mercury"), round(period - 80))
+        period = PERIODS["Mercury"]
+        self.assertEqual(days_until_next_birthday(0, period), round(period))
+        self.assertEqual(days_until_next_birthday(80, period), round(period - 80))
 
 
 class SplitPlanetAgeTests(unittest.TestCase):
     def test_mercury_years_and_days(self):
-        self.assertEqual(split_planet_age(100, "Mercury"), (1, 12))
+        self.assertEqual(split_planet_age(100, PERIODS["Mercury"]), (1, 12))
 
     def test_zero_days(self):
-        self.assertEqual(split_planet_age(0, "Earth"), (0, 0))
+        self.assertEqual(split_planet_age(0, PERIODS["Earth"]), (0, 0))
 
     def test_less_than_one_orbit(self):
-        self.assertEqual(split_planet_age(8246, "Neptune"), (0, 8246))
+        self.assertEqual(split_planet_age(8246, PERIODS["Neptune"]), (0, 8246))
 
     def test_parts_add_up_for_every_planet(self):
         days = 8246
-        for planet, period in PLANET_ORBITAL_PERIODS.items():
+        for planet, period in PERIODS.items():
             with self.subTest(planet=planet):
-                years, remaining = split_planet_age(days, planet)
+                years, remaining = split_planet_age(days, period)
                 self.assertLess(remaining, period)
                 self.assertLessEqual(years * period + remaining, days)
                 self.assertGreater(years * period + remaining + 1, days)
 
 
+class LoadPlanetInfoTests(unittest.TestCase):
+    @patch("features.cosmic_age.fetch_all_planets")
+    def test_uses_api_data(self, fetch):
+        fetch.return_value = (
+            {planet: PlanetData(period + 1, 2.0) for planet, period in PERIODS.items()},
+            {},
+        )
+        info = load_planet_info(TODAY)
+        fetch.assert_called_once_with(TODAY)
+        self.assertEqual(info.periods["Mercury"], PERIODS["Mercury"] + 1)
+        self.assertAlmostEqual(info.distances_km["Mars"], 2.0 * 149_597_870.7)
+        self.assertEqual(info.fallback_planets, [])
+
+    @patch("features.cosmic_age.fetch_all_planets")
+    def test_falls_back_for_failed_planets(self, fetch):
+        fetch.return_value = ({"Venus": PlanetData(224.7, 0.5)}, {"Mercury": "error"})
+        info = load_planet_info(TODAY)
+        self.assertEqual(info.periods["Mercury"], PERIODS["Mercury"])
+        self.assertIsNone(info.distances_km["Mercury"])
+        self.assertEqual(len(info.fallback_planets), 7)
+        self.assertNotIn("Venus", info.fallback_planets)
+
+    @patch("features.cosmic_age.fetch_all_planets", return_value=({}, {}))
+    def test_all_fallback_still_has_eight_planets(self, _fetch):
+        info = load_planet_info(TODAY)
+        self.assertEqual(info.periods, PERIODS)
+        self.assertEqual(len(info.fallback_planets), 8)
+
+
 class TableTests(unittest.TestCase):
     def test_shows_years_and_days(self):
-        days = 8246
-        table = format_age_table(days, calculate_planet_ages(days))
+        table = format_age_table(8246, make_info())
         self.assertIn("93 ปี 64 วัน", table)
         self.assertNotIn("93.74", table)
 
+    def test_shows_distance_or_dash(self):
+        distances = {planet: None for planet in PERIODS}
+        distances["Neptune"] = 4_429_800_000.0
+        table = format_age_table(8246, make_info(distances))
+        self.assertIn("4,429.8 ล้าน กม.", table)
+        self.assertIn("—", table)
+
     def test_rows_are_aligned(self):
-        days = 8000
-        table = format_age_table(days, calculate_planet_ages(days))
+        table = format_age_table(8000, make_info())
         lines = table.splitlines()
         self.assertEqual(len(lines), 3 + 8 + 1)
         widths = {_display_width(line) for line in lines}
