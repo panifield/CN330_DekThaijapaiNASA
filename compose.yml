@@ -1,0 +1,15 @@
+# ใช้งาน:
+#   docker compose build
+#   docker compose run --rm app help
+#   docker compose run --rm app cosmic-age
+# ฟีเจอร์รับ input จากคีย์บอร์ด จึงควรใช้ `docker compose run` แทน `docker compose up`
+
+services:
+  app:
+    build: .
+    image: cosmic-you
+    env_file:
+      - path: .env
+        required: false # รันได้แม้ยังไม่มี .env (แต่ birth-year จะต้องใช้ NASA_API_KEY)
+    stdin_open: true
+    tty: true
