@@ -1,1 +1,10 @@
+# COSMIC YOU — Python dependencies
+# ติดตั้งด้วย: pip install -r requirements.txt
+
+# ใช้เรียก NASA APOD API (คนที่ 2: api/nasa_api.py) และ NASA JPL Horizons API (คนที่ 4: api/jpl_horizons.py)
+requests>=2.31,<3
+
+# ใช้อ่าน NASA_API_KEY จากไฟล์ .env
+python-dotenv>=1.0,<2
+
 astronomy-engine

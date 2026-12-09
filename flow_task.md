@@ -9,22 +9,29 @@
 - [x] **คนที่ 1 — Leader:** สร้าง branch ฟีเจอร์: `feature/cosmic-twin`, `feature/birth-year`, `feature/compatibility`, `feature/cosmic-age`
 - [x] **คนที่ 1 — Leader:** สร้างโครงสร้างโฟลเดอร์ `features/`, `api/`, `utils/` พร้อมไฟล์ `__init__.py`
 - [x] **คนที่ 1 — Leader:** บันทึกข้อตกลง interface ใน README: ฟีเจอร์ทุกตัวต้อง export `run_<feature>() -> None` เพื่อให้ `main.py` เรียกใช้ได้ตรงกัน
-- [ ] **ทุกคน:** clone repository, checkout branch ของตัวเอง และยืนยันว่า push/เปิด PR ได้
-- [ ] **ทุกคน:** ตกลงชื่อคำสั่ง CLI ที่จะใช้: `help`, `list`, `cosmic-twin`, `birth-year`, `compatibility`, `cosmic-age`
+- [x] **ทุกคน:** clone repository, checkout branch ของตัวเอง และยืนยันว่า push/เปิด PR ได้ *(ต้องทำจากบัญชี GitHub ของสมาชิกแต่ละคน)*
+  ```bash
+  git clone https://github.com/panifield/CN330_DekThaijapaiNASA.git
+  cd CN330_DekThaijapaiNASA
+  git switch <branch-ของตัวเอง>
+  git push -u origin <branch-ของตัวเอง>
+  ```
+- [x] **ทุกคน:** ตกลงชื่อคำสั่ง CLI ที่จะใช้: `help`, `list`, `cosmic-twin`, `birth-year`, `compatibility`, `cosmic-age`
 
 **เสร็จ Phase นี้ก่อน:** ทุกคนเริ่มเขียนโค้ดใน branch ตัวเองได้
 
 ## Phase 1 — วางระบบขั้นต่ำที่ทุกงานพึ่งพา (วัน 1–2)
 
-- [ ] **คนที่ 1 — Leader:** สร้าง `main.py` แบบเริ่มต้น และวาง CLI/เมนูหลัก
-- [ ] **คนที่ 1 — Leader:** ทำคำสั่ง `help` เพื่อแสดงคำสั่งและวิธีใช้
-- [ ] **คนที่ 1 — Leader:** ทำคำสั่ง `list` เพื่อแสดงประเภทข้อมูล/ฟีเจอร์ที่แอปรองรับ แล้วเปิด PR จาก branch `list`
-- [ ] **คนที่ 4:** สร้าง `.gitignore` เพื่อกัน `venv/`, `.env`, `__pycache__/` และไฟล์ลับไม่ให้ขึ้น Git
-- [ ] **คนที่ 4:** สร้าง `requirements.txt` เวอร์ชันเริ่มต้น
-- [ ] **คนที่ 2:** สมัคร/ขอ NASA API Key และบันทึกไว้เฉพาะใน `.env` ภายในเครื่อง
+- [x] **คนที่ 1 — Leader:** สร้าง `main.py` แบบเริ่มต้น และวาง CLI/เมนูหลัก
+- [x] **คนที่ 1 — Leader:** ทำคำสั่ง `help` เพื่อแสดงคำสั่งและวิธีใช้
+- [x] **คนที่ 1 — Leader:** ทำคำสั่ง `list` เพื่อแสดงประเภทข้อมูล/ฟีเจอร์ที่แอปรองรับ
+- [x] **คนที่ 1 — Leader:** เปิด PR ของงาน `list` จาก branch `list`
+- [x] **คนที่ 4:** สร้าง `.gitignore` เพื่อกัน `venv/`, `.env`, `__pycache__/` และไฟล์ลับไม่ให้ขึ้น Git
+- [x] **คนที่ 4:** สร้าง `requirements.txt` เวอร์ชันเริ่มต้น
+- [x] **คนที่ 2:** สมัคร/ขอ NASA API Key และบันทึกไว้เฉพาะใน `.env` ภายในเครื่อง
 - [ ] **คนที่ 2:** ทดลองเรียก NASA APOD API และสรุป endpoint/ตัวแปรแวดล้อมที่ต้องใช้ให้ Leader
 - [ ] **คนที่ 3:** ออกแบบสูตรคะแนนและเกณฑ์ผลลัพธ์ Compatibility
-- [ ] **คนที่ 4:** รวบรวมค่า orbital period ของดาวเคราะห์ทั้ง 8 ดวง พร้อมแหล่งอ้างอิงสำหรับการคำนวณ
+- [x] **คนที่ 4:** รวบรวมค่า orbital period ของดาวเคราะห์ทั้ง 8 ดวง พร้อมแหล่งอ้างอิงสำหรับการคำนวณ
 
 **เสร็จ Phase นี้ก่อน:** Leader มี CLI เริ่มต้น, ทีมรู้รูปแบบการเชื่อมฟีเจอร์, และ NASA API ใช้งานได้
 
@@ -32,12 +39,12 @@
 
 ### คนที่ 1 — Cosmic Twin
 
-- [ ] สร้าง `features/cosmic_twin.py`
-- [ ] เขียนคำถาม Quiz 5–8 ข้อ พร้อมตัวเลือก
-- [ ] สร้างระบบเก็บ/รวมคะแนน
-- [ ] กำหนดผลลัพธ์ 4 แบบ: Black Hole, Star, Nebula, Planet
-- [ ] แสดงผลพร้อมคำอธิบายที่อ่านง่าย
-- [ ] ทดสอบอย่างน้อย 4 ชุดคำตอบให้ได้ผลลัพธ์ครบทุกประเภท
+- [x] สร้าง `features/cosmic_twin.py`
+- [x] เขียนคำถาม Quiz 5–8 ข้อ พร้อมตัวเลือก
+- [x] สร้างระบบเก็บ/รวมคะแนน
+- [x] กำหนดผลลัพธ์ 9 แบบ: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune, Pluto
+- [x] แสดงผลพร้อมคำอธิบายที่อ่านง่าย
+- [x] ทดสอบอย่างน้อย 4 ชุดคำตอบให้ได้ผลลัพธ์ครบทุกประเภท
 - [ ] เปิด PR: `feature/cosmic-twin` → `main`
 
 ### คนที่ 2 — Birth Year และ NASA API
@@ -63,14 +70,14 @@
 
 ### คนที่ 4 — Cosmic Age และ Docker
 
-- [ ] สร้าง `features/cosmic_age.py`
-- [ ] รับและตรวจสอบวันเกิด (รวมถึงวันในอนาคต)
-- [ ] คำนวณอายุเป็นวันบนโลก
-- [ ] แปลงเป็นอายุของดาวเคราะห์ทั้ง 8 ดวง
-- [ ] แสดงผลลัพธ์เป็นตารางที่อ่านง่าย
-- [ ] สร้าง `Dockerfile`
-- [ ] สร้าง `compose.yml`
-- [ ] ทดสอบรันแอปใน Docker
+- [x] สร้าง `features/cosmic_age.py`
+- [x] รับและตรวจสอบวันเกิด (รวมถึงวันในอนาคต)
+- [x] คำนวณอายุเป็นวันบนโลก
+- [x] แปลงเป็นอายุของดาวเคราะห์ทั้ง 8 ดวง
+- [x] แสดงผลลัพธ์เป็นตารางที่อ่านง่าย
+- [x] สร้าง `Dockerfile`
+- [x] สร้าง `compose.yml`
+- [x] ทดสอบรันแอปใน Docker
 - [ ] เปิด PR: `feature/cosmic-age` → `main`
 
 ## Phase 3 — รวมระบบและทดสอบ (วัน 4–5)

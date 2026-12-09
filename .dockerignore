@@ -1,0 +1,22 @@
+# ห้ามให้ API key และไฟล์ลับติดเข้าไปใน image
+.env
+.env.*
+!.env.example
+
+# Virtual environments, Git และ cache
+.venv/
+venv/
+env/
+.git/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Editor และไฟล์ Docker เอง
+.vscode/
+.idea/
+.DS_Store
+Dockerfile
+compose.yml
+.dockerignore
