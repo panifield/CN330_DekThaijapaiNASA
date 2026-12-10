@@ -29,8 +29,8 @@
 - [x] **คนที่ 4:** สร้าง `.gitignore` เพื่อกัน `venv/`, `.env`, `__pycache__/` และไฟล์ลับไม่ให้ขึ้น Git
 - [x] **คนที่ 4:** สร้าง `requirements.txt` เวอร์ชันเริ่มต้น
 - [x] **คนที่ 2:** สมัคร/ขอ NASA API Key และบันทึกไว้เฉพาะใน `.env` ภายในเครื่อง
-- [ ] **คนที่ 2:** ทดลองเรียก NASA APOD API และสรุป endpoint/ตัวแปรแวดล้อมที่ต้องใช้ให้ Leader
-- [x] **คนที่ 3:** ออกแบบสูตรคะแนนและเกณฑ์ผลลัพธ์ Compatibility
+- [x] **คนที่ 2:** ทดลองเรียก NASA APOD API และสรุป endpoint/ตัวแปรแวดล้อมที่ต้องใช้ให้ Leader
+- [ ] **คนที่ 3:** ออกแบบสูตรคะแนนและเกณฑ์ผลลัพธ์ Compatibility
 - [x] **คนที่ 4:** รวบรวมค่า orbital period ของดาวเคราะห์ทั้ง 8 ดวง พร้อมแหล่งอ้างอิงสำหรับการคำนวณ
 
 **เสร็จ Phase นี้ก่อน:** Leader มี CLI เริ่มต้น, ทีมรู้รูปแบบการเชื่อมฟีเจอร์, และ NASA API ใช้งานได้
@@ -49,12 +49,16 @@
 
 ### คนที่ 2 — Birth Year และ NASA API
 
-- [ ] สร้าง `api/nasa_api.py` สำหรับเรียก NASA APOD API
-- [ ] สร้าง `features/birth_year.py`
-- [ ] รับและตรวจสอบวันเกิดของผู้ใช้
-- [ ] ดึง/แสดงชื่อภาพ, วันที่, คำอธิบาย และ URL ภาพจาก NASA
-- [ ] จัดการ API key หาย, API ไม่ตอบสนอง และวันที่ไม่มีข้อมูล
-- [ ] เขียนข้อมูล API key และตัวแปร environment สำหรับ README
+- [x] สร้าง `api/nasa_api.py` เรียก NASA APOD Basic API ด้วย HTTP GET และ Single Date Endpoint (`YYMMDD`)
+- [x] รองรับ `NASA_API_KEY` แบบ optional จาก environment หรือ `.env` โดยไม่ฝังคีย์ใน source code
+- [x] สร้าง `features/birth_year.py` พร้อม entry point `run_birth_year() -> None`
+- [x] รับและตรวจสอบวันเกิดรูปแบบ `YYYY-MM-DD` และ `DD/MM/YYYY` รวมปี พ.ศ., วันอนาคต และวันที่ไม่ถูกต้อง
+- [x] ดึงและแสดง title, APOD date, คำอธิบายที่แปลง HTML เป็นข้อความธรรมดา และ article URL
+- [x] แยก direct image URL (`hdurl`) และ video URL ตาม `media_type`
+- [x] จัดการวันที่ไม่มีข้อมูล, timeout, connection error และ API error โดยไม่ทำให้ CLI crash
+- [x] เพิ่ม unit tests แบบ mock สำหรับ NASA API และ Birth Year โดยไม่เรียก network จริง
+- [x] เพิ่ม `api/apod_request.py` สำหรับทดลองเรียก Single Date Endpoint โดยไม่ใช้ API key
+- [x] อธิบาย endpoint และการตั้งค่า API key แบบ optional ใน README
 - [ ] เปิด PR: `feature/birth-year` → `main`
 
 ### คนที่ 3 — Cosmic Compatibility
@@ -95,7 +99,7 @@
 ## Phase 4 — เอกสารและส่งงาน (วันสุดท้าย)
 
 - [ ] **คนที่ 1:** เขียน README ส่วน Overview, โครงสร้างโปรเจกต์, วิธีติดตั้ง และตัวอย่างการใช้ทุกคำสั่ง
-- [ ] **คนที่ 2:** เติม README ส่วน NASA API, การขอ API key และการตั้งค่า environment variable
+- [x] **คนที่ 2:** เติม README ส่วน NASA APOD Basic API, API key แบบ optional และการตั้งค่า `NASA_API_KEY` ใน `.env`
 - [ ] **คนที่ 3:** ตรวจ `AUTHORS` ให้มีสมาชิกครบ และตรวจ `LICENSE`
 - [ ] **คนที่ 4:** ตรวจ `requirements.txt`, `.gitignore`, `.gitattributes`, `Dockerfile`, `compose.yml`
 - [ ] **ทุกคน:** ตรวจว่า repository ไม่มี `venv/`, `.env`, API key หรือไฟล์ขยะ
