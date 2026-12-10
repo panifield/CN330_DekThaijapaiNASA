@@ -63,12 +63,12 @@
 
 ### คนที่ 3 — Cosmic Compatibility
 
-- [ ] สร้าง `features/compatibility.py`
-- [ ] รับและตรวจสอบวันเกิดของผู้ใช้ 2 คน
-- [ ] คำนวณ Compatibility score
-- [ ] แสดงผลตามเกณฑ์: Cosmic Soulmates / Perfect Orbit / Distant Stars / Different Galaxies
-- [ ] เพิ่มข้อความอธิบายหรือชื่อคู่ดาว
-- [ ] ทดสอบวันเกิดหลายกรณี รวมถึง input ผิด
+- [x] สร้าง `features/compatibility.py`
+- [x] รับและตรวจสอบวันเกิดของผู้ใช้ 2 คน
+- [x] คำนวณ Compatibility score
+- [x] แสดงผลตามเกณฑ์: Cosmic Soulmates / Perfect Orbit / Distant Stars / Different Galaxies
+- [x] เพิ่มข้อความอธิบายหรือชื่อคู่ดาว
+- [x] ทดสอบวันเกิดหลายกรณี รวมถึง input ผิด
 - [ ] สร้าง `AUTHORS` และเลือก/เพิ่ม `LICENSE`
 - [ ] เปิด PR: `feature/compatibility` → `main`
 
@@ -86,12 +86,12 @@
 
 ## Phase 3 — รวมระบบและทดสอบ (วัน 4–5)
 
-- [ ] **สมาชิกแต่ละคน:** ตรวจโค้ดตัวเอง, resolve comment ใน PR และแจ้ง Leader เมื่อพร้อม merge
-- [ ] **คนที่ 1 — Leader:** review/merge PR ของทุกฟีเจอร์ทีละอันเข้า `main`
-- [ ] **คนที่ 1 — Leader:** เชื่อม `cosmic-twin`, `birth-year`, `compatibility`, `cosmic-age` เข้ากับ `main.py`
-- [ ] **คนที่ 1 — Leader:** แก้ import path, command name และ merge conflict ที่เกิดจากการรวมงาน
-- [ ] **ทุกคน:** ทดสอบคำสั่ง `help` และ `list`
-- [ ] **ทุกคน:** ทดสอบทั้ง 4 ฟีเจอร์ด้วย input ปกติและ input ผิด
+- [x] **สมาชิกแต่ละคน:** ตรวจโค้ดตัวเอง, resolve comment ใน PR และแจ้ง Leader เมื่อพร้อม merge
+- [x] **คนที่ 1 — Leader:** review/merge PR ของทุกฟีเจอร์ทีละอันเข้า `main`
+- [x] **คนที่ 1 — Leader:** เชื่อม `cosmic-twin`, `birth-year`, `compatibility`, `cosmic-age` เข้ากับ `main.py`
+- [x] **คนที่ 1 — Leader:** แก้ import path, command name และ merge conflict ที่เกิดจากการรวมงาน
+- [x] **ทุกคน:** ทดสอบคำสั่ง `help` และ `list`
+- [x] **ทุกคน:** ทดสอบทั้ง 4 ฟีเจอร์ด้วย input ปกติและ input ผิด
 - [ ] **คนที่ 2:** ทดสอบ error ของ NASA API/ไม่มี API key
 - [ ] **คนที่ 4:** ทดสอบ `docker compose up --build` และแจ้งปัญหา dependency ให้ทีม
 - [ ] **คนที่ 1 — Leader:** ยืนยันว่าโปรแกรมรันจาก CLI และจาก Docker ได้ก่อน freeze โค้ด
