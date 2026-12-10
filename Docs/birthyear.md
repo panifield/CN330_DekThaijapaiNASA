@@ -115,18 +115,44 @@ docker compose run --rm app birth-year
 
 ### 2.4 ตัวอย่างผลลัพธ์จริงจากการทดสอบ CLI
 
-ตัวอย่างนี้ใช้วันเกิด `2000-01-02` ซึ่งทดสอบกับ NASA API จริงแล้ว
+ตัวอย่างนี้แสดงโครงสร้างและชื่อส่วนที่ CLI ใช้จริง ค่าภายในวงเล็บเหลี่ยมเป็น placeholder สำหรับข้อมูลจาก API
 
 ```text
-=== ภาพดาราศาสตร์ประจำวันเกิดของคุณ ===
-ชื่อภาพ     : The Largest Rock Known
-วันที่เผยแพร่ : 2000-01-02
-คำอธิบาย    : <strong>Explanation:</strong> There, that faint dot in the center - that's the largest rock known. ...
-บทความ APOD : https://science.nasa.gov/image-article/apod-2000-january-02-the-largest-rock-known/
-URL ภาพ     : https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2000/january/earth_vg1.jpg?w=280&h=313&fit=clip
+========================================================================
+YOUR BIRTHDAY IN SPACE
+  Image title         : [ชื่อภาพจาก NASA]
+  Publication date    : [YYYY-MM-DD]
+========================================================================
+
+ASTRONOMY IMAGE
+  Direct image URL    : [URL ภาพโดยตรง หรือ No direct image available.]
+
+------------------------------------------------------------------------
+THE STORY BEHIND THE IMAGE
+  [คำอธิบายฉบับเต็มจาก NASA แสดงเป็นข้อความอ่านง่าย]
+
+------------------------------------------------------------------------
+REFERENCES & LINKS
+  [ลิงก์จากคำอธิบาย เรียงตามลำดับ หรือ No references or links in the explanation.]
+
+------------------------------------------------------------------------
+IMAGE INFORMATION
+  Image title         : [ชื่อภาพจาก NASA]
+  Publication date    : [YYYY-MM-DD]
+  Media type          : [image หรือ video]
+
+------------------------------------------------------------------------
+IMAGE RESOURCES
+  NASA APOD article   : [URL บทความ]
+  Direct image URL    : [URL ภาพโดยตรง หรือ No direct image available.]
+  Video URL           : [แสดงเมื่อมี URL วิดีโอ]
+
+------------------------------------------------------------------------
+SOURCE
+  NASA Astronomy Picture of the Day (APOD)
 ```
 
-> หมายเหตุ: ตัวอย่างคำอธิบายด้านบนตัดให้สั้นลงเพื่อไม่ให้เอกสารยาวเกินไป ผล CLI จริงอาจแสดงคำอธิบายเต็ม ซึ่งในข้อมูลบางรายการยังมี HTML tags เช่น `<strong>` และ `<a>` ปะปนอยู่ การปรับให้เป็นข้อความธรรมดาเป็นงานปรับปรุงด้านการแสดงผลเพิ่มเติม
+คำอธิบายจะแสดงครบโดยลบ HTML markup และจัดย่อหน้าให้อ่านง่าย ข้อความลิงก์ยังอยู่ในคำอธิบาย ส่วน URL ปลายทางจะแสดงแยกใน `REFERENCES & LINKS` ตามลำดับที่พบ
 
 ### วิธีอ่านผลลัพธ์
 
@@ -367,34 +393,52 @@ except NasaApiError as e:
     return False
 ```
 
-หากสำเร็จ จะพิมพ์ข้อมูลบน Terminal
+หากสำเร็จ จะพิมพ์ข้อมูลบน Terminal ตามโครงสร้างนี้
 
-```python
-print(f"ชื่อภาพ     : {apod['title']}")
-print(f"วันที่เผยแพร่ : {apod['date']}")
-print(f"คำอธิบาย    : {apod['explanation']}")
-print(f"บทความ APOD : {apod['url']}")
+```text
+YOUR BIRTHDAY IN SPACE
+  Image title         : [ชื่อภาพ]
+  Publication date    : [วันที่เผยแพร่]
+
+ASTRONOMY IMAGE
+  Direct image URL    : [URL ภาพโดยตรง หรือ No direct image available.]
+
+THE STORY BEHIND THE IMAGE
+  [คำอธิบายภาษาอังกฤษฉบับเต็ม แปลงจาก HTML และจัดย่อหน้าให้อ่านง่าย]
+
+REFERENCES & LINKS
+  1. [ข้อความลิงก์] — [URL ปลายทาง]
+
+IMAGE INFORMATION
+  Image title         : [ชื่อภาพ]
+  Publication date    : [วันที่เผยแพร่]
+  Media type          : [ชนิดสื่อ]
+
+IMAGE RESOURCES
+  NASA APOD article   : [URL บทความ]
+  Direct image URL    : [URL ภาพโดยตรง หรือ No direct image available.]
+  Video URL           : [แสดงเมื่อมี URL วิดีโอ]
+
+SOURCE
+  NASA Astronomy Picture of the Day (APOD)
 ```
 
 จากนั้นแสดง URL ตามประเภทสื่อ
 
 **กรณีเป็นภาพ**
 
-```python
-if apod["media_type"] == "image":
-    image_url = apod.get("hdurl")
-    print(f"URL ภาพ : {image_url or 'ไม่มี URL ภาพโดยตรง'}")
+```text
+Direct image URL : [hdurl เมื่อมี URL ภาพโดยตรง]
 ```
 
 **กรณีเป็นวิดีโอ**
 
-```python
-elif apod["media_type"] == "video":
-    video_url = apod.get("video_url")
-    print(f"URL วิดีโอ : {video_url or 'ไม่มี URL วิดีโอโดยตรง'}")
+```text
+No direct image available.
+Video URL : [video_url เมื่อมี URL วิดีโอ]
 ```
 
-หากเป็น media type อื่น จะแสดงประเภทสื่อแทนการเข้าใจผิดว่าเป็นภาพนิ่ง
+วิดีโอจะไม่แสดง `hdurl` เป็น URL ภาพ และ URL บทความจะแสดงแยกจาก URL สื่อใน `IMAGE RESOURCES` คำอธิบาย NASA จะแสดงเป็นข้อความธรรมดาโดยคงเนื้อหาและย่อหน้าไว้ ส่วน URL ของ hyperlink จะถูกรวบรวมใน `REFERENCES & LINKS` โดยคงข้อความ anchor ลำดับเดิม และรายการซ้ำ
 
 ---
 
@@ -615,7 +659,7 @@ NASA APOD เริ่มมีข้อมูลตั้งแต่วัน�
 
 **ถ้าวันนั้นเป็นวิดีโอจะเกิดอะไรขึ้น?**
 
-โปรแกรมจะตรวจ `media_type` หากเป็น `video` จะแสดง URL วิดีโอเมื่อสามารถดึงได้ และไม่แสดง URL วิดีโอเป็น URL ภาพ
+โปรแกรมจะตรวจ `media_type` หากเป็น `video` จะแสดง `video_url` แยกต่างหาก และไม่แสดง `hdurl` เป็น URL ภาพ ส่วน URL บทความยังแสดงใน `IMAGE RESOURCES`
 
 **ทำไมบางรายการไม่มี URL ภาพโดยตรง?**
 
@@ -623,7 +667,7 @@ NASA APOD เริ่มมีข้อมูลตั้งแต่วัน�
 
 **ทำไมคำอธิบายมี HTML tags?**
 
-ข้อมูล `explanation` จาก NASA อาจมี HTML markup เช่น `<strong>` และ `<a>` ปะปนอยู่ ปัจจุบัน CLI แสดงข้อความจาก API โดยตรง จึงอาจเห็น HTML tags ใน Terminal ได้ การแปลงเป็น Plain Text เป็นการปรับปรุงด้านการแสดงผลที่สามารถทำเพิ่มเติมได้
+ข้อมูล `explanation` จาก NASA อาจมี HTML markup เช่น `<strong>` และ `<a>` ปะปนอยู่ CLI จะแสดงข้อความโดยไม่แสดง tags หรือ attributes; URL ของลิงก์จะถูกรวบรวมไว้ในส่วน `REFERENCES & LINKS`
 
 **ต้องเชื่อมอินเทอร์เน็ตหรือไม่?**
 
