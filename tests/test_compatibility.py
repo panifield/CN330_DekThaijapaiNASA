@@ -1,22 +1,33 @@
 """Tests for features.compatibility — รันด้วย: python -m unittest tests.test_compatibility."""
 
 import math
+import sys
 import unittest
 from datetime import date, timedelta
 from unittest import mock
 
 import astronomy
 
+from api.horizons_positions import HorizonsPositionError
 from features.compatibility import (
+    PLANET_BODIES,
+    PLANETS,
     RESULT_TEXTS,
     SCORE_RANGES,
     BirthInfo,
     birth_info,
+    birth_moment,
     calculate_compatibility,
+    load_birth_infos,
     parse_birth_date,
     run_compatibility,
     score_from,
+    to_astronomy_time,
 )
+
+# จุดที่ compatibility.py เรียก API — patch ตรงนี้เพื่อจำลองการตอบกลับโดยไม่ต่ออินเทอร์เน็ต
+FETCH_SKY = "api.horizons_positions.fetch_sky_positions"
+OFFLINE = HorizonsPositionError("เชื่อมต่ออินเทอร์เน็ตไม่ได้")
 
 TIME = astronomy.Time.Make(2000, 1, 1, 12, 0, 0)
 
@@ -163,17 +174,99 @@ class ParseBirthDateTests(unittest.TestCase):
                 parse_birth_date(text)
 
 
+def fake_sky(moments):
+    """จำลองคำตอบของ fetch_sky_positions: ใช้ตำแหน่งจริงจาก astronomy-engine แปลงเป็น RA/Dec"""
+    sky = {}
+    bodies = {"Moon": astronomy.Body.Moon} | {name: body for (name, _, _), body in zip(PLANETS, PLANET_BODIES)}
+    for name, body in bodies.items():
+        sky[name] = []
+        for moment in moments:
+            t = astronomy.Time.Make(moment.year, moment.month, moment.day, moment.hour, moment.minute, 0)
+            equator = astronomy.EquatorFromVector(astronomy.GeoVector(body, t, True))
+            sky[name].append((equator.ra * 15, equator.dec))  # RA จากชั่วโมงเป็นองศา
+    return sky
+
+
+BIRTHS = [date(2006, 2, 23), date(1995, 7, 15)]
+
+
+class ApiDataSourceTests(unittest.TestCase):
+    """ใช้ API ก่อน ถ้าล้มเหลวค่อยคำนวณในเครื่อง"""
+
+    def test_birth_moment_is_noon_thai_time_in_utc(self):
+        moment = birth_moment(date(2006, 2, 23))
+        self.assertEqual((moment.hour, moment.minute, moment.utcoffset()), (5, 0, timedelta(0)))
+        t = to_astronomy_time(date(2006, 2, 23))
+        self.assertAlmostEqual(t.ut, astronomy.Time.Make(2006, 2, 23, 5, 0, 0).ut, places=9)
+
+    def test_api_success_uses_api_data(self):
+        with mock.patch(FETCH_SKY, side_effect=fake_sky) as fetch:
+            infos, fallback_reason = load_birth_infos(BIRTHS)
+        self.assertIsNone(fallback_reason)
+        fetch.assert_called_once_with([birth_moment(birth) for birth in BIRTHS])
+        for info, birth in zip(infos, BIRTHS):
+            with self.subTest(birth=birth):
+                local = birth_info(birth)
+                self.assertEqual(info.birth, birth)
+                self.assertEqual(info.planet_index, local.planet_index)
+                self.assertAlmostEqual(info.planet_angle, local.planet_angle, places=6)
+
+    def test_api_and_local_give_same_score(self):
+        with mock.patch(FETCH_SKY, side_effect=fake_sky):
+            (a, b), _ = load_birth_infos(BIRTHS)
+        from_api = calculate_compatibility(a, b)
+        from_local = calculate_compatibility(birth_info(BIRTHS[0]), birth_info(BIRTHS[1]))
+        self.assertEqual(from_api["score"], from_local["score"])
+        self.assertEqual(from_api["resultId"], from_local["resultId"])
+        self.assertAlmostEqual(from_api["moonAngle"], from_local["moonAngle"], places=6)
+
+    def test_api_failure_falls_back_to_local(self):
+        with mock.patch(FETCH_SKY, side_effect=OFFLINE):
+            infos, fallback_reason = load_birth_infos(BIRTHS)
+        self.assertEqual(fallback_reason, "เชื่อมต่ออินเทอร์เน็ตไม่ได้")
+        for info, birth in zip(infos, BIRTHS):
+            local = birth_info(birth)
+            self.assertEqual(info.planet_index, local.planet_index)
+            self.assertAlmostEqual(info.planet_angle, local.planet_angle, places=9)
+
+    def test_missing_requests_library_falls_back_to_local(self):
+        with mock.patch.dict(sys.modules, {"api.horizons_positions": None}):
+            infos, fallback_reason = load_birth_infos(BIRTHS)
+        self.assertIn("requests", fallback_reason)
+        self.assertEqual(len(infos), 2)
+
+
+def run_with_answers(answers: list[str]) -> str:
+    """รันฟีเจอร์โดยจำลองการพิมพ์ แล้วคืนข้อความที่แสดงทั้งหมด"""
+    replies = iter(answers)
+    printed: list[str] = []
+    with mock.patch("builtins.input", lambda _prompt: next(replies)), \
+            mock.patch("builtins.print", lambda *args, **_kw: printed.append(" ".join(map(str, args)))):
+        run_compatibility()
+    return "\n".join(printed)
+
+
 class InteractiveTests(unittest.TestCase):
     def test_run_retries_invalid_input_and_shows_result(self):
-        answers = iter(["30/02/2006", "23/02/2006", "23/02/2006"])
-        printed: list[str] = []
-        with mock.patch("builtins.input", lambda _prompt: next(answers)), \
-                mock.patch("builtins.print", lambda *args, **_kw: printed.append(" ".join(map(str, args)))):
-            run_compatibility()
-        output = "\n".join(printed)
+        with mock.patch(FETCH_SKY, side_effect=fake_sky):
+            output = run_with_answers(["30/02/2006", "23/02/2006", "23/02/2006"])
         self.assertIn("ปฏิทิน", output)
         self.assertIn("ความเข้ากันได้: 100%", output)
         self.assertIn("Cosmic Duo", output)
+
+    def test_shows_api_as_data_source(self):
+        with mock.patch(FETCH_SKY, side_effect=fake_sky):
+            output = run_with_answers(["23/02/2006", "15/07/1995"])
+        self.assertIn("📡 ตำแหน่งดวงจันทร์และดาวจาก NASA JPL Horizons API", output)
+        self.assertIn("ความเข้ากันได้: 56%", output)
+        self.assertNotIn("astronomy-engine", output)
+
+    def test_shows_fallback_when_api_fails(self):
+        with mock.patch(FETCH_SKY, side_effect=OFFLINE):
+            output = run_with_answers(["23/02/2006", "15/07/1995"])
+        self.assertIn("ใช้ NASA JPL Horizons API ไม่ได้ (เชื่อมต่ออินเทอร์เน็ตไม่ได้)", output)
+        self.assertIn("astronomy-engine", output)
+        self.assertIn("ความเข้ากันได้: 56%", output)  # คะแนนเท่าตอนใช้ API
 
 
 if __name__ == "__main__":
