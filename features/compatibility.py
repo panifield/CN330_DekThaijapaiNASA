@@ -6,8 +6,9 @@
     2. gap = ดาวของสองคนห่างกันกี่ลำดับ (นับจากดวงอาทิตย์) → เลือกช่วงคะแนนและชื่อผลลัพธ์
     3. ตัวเลขในช่วง = ดูว่าดวงจันทร์ตอนสองคนเกิดอยู่ห่างกันกี่องศา ยิ่งใกล้ยิ่งได้คะแนนสูง
 
-คำนวณด้วยไลบรารี astronomy-engine (pip install astronomy-engine)
-ผลตรงกับข้อมูล NASA JPL Horizons (ต่างกันราว 0.001°)
+ตำแหน่งดวงจันทร์และดาว: ขอจาก NASA JPL Horizons API ก่อน (api/horizons_positions.py)
+ถ้าไม่มีอินเทอร์เน็ตหรือ API ล่ม จะคำนวณในเครื่องด้วยไลบรารี astronomy-engine แทน
+(สองแหล่งต่างกันไม่ถึง 0.01° จึงได้คะแนนเท่ากัน)
 
 main.py จะเรียกฟังก์ชัน run_compatibility() ของไฟล์นี้
 """
@@ -17,7 +18,7 @@ from __future__ import annotations
 import math
 import re
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 
 import astronomy
 
@@ -148,30 +149,72 @@ def ask_birth(label: str) -> date:
 
 # คำนวณตำแหน่งดาว
 
+def birth_moment(birth: date) -> datetime:
+    """เวลาที่ใช้คำนวณของวันเกิด: เที่ยงวันเวลาไทย แปลงเป็น UTC"""
+    hour, minute = BIRTH_TIME
+    local = datetime(birth.year, birth.month, birth.day, hour, minute)
+    return (local - timedelta(hours=THAI_UTC_OFFSET_HOURS)).replace(tzinfo=timezone.utc)
+
+
 def to_astronomy_time(birth: date) -> astronomy.Time:
     """แปลงวันเกิด (เที่ยงวันเวลาไทย) เป็นเวลา UTC สำหรับ astronomy-engine"""
-    hour, minute = BIRTH_TIME
-    local = astronomy.Time.Make(birth.year, birth.month, birth.day, hour, minute, 0)
-    return local.AddDays(-THAI_UTC_OFFSET_HOURS / 24)
+    utc = birth_moment(birth)
+    return astronomy.Time.Make(utc.year, utc.month, utc.day, utc.hour, utc.minute, 0)
+
+
+def vector_from_sky(ra_deg: float, dec_deg: float, t: astronomy.Time) -> astronomy.Vector:
+    """แปลงตำแหน่งบนท้องฟ้า (RA/Dec องศา) จาก API เป็นเวกเตอร์ความยาว 1 เพื่อวัดมุมได้"""
+    ra, dec = math.radians(ra_deg), math.radians(dec_deg)
+    return astronomy.Vector(math.cos(dec) * math.cos(ra), math.cos(dec) * math.sin(ra), math.sin(dec), t)
+
+
+def pick_planet(birth: date, moon: astronomy.Vector, planets: list[astronomy.Vector]) -> BirthInfo:
+    """เลือกดาวประจำตัว: ดาวใน planets (เรียงตาม PLANETS) ที่อยู่ใกล้ดวงจันทร์ที่สุด"""
+    angles = [astronomy.AngleBetween(moon, planet) for planet in planets]
+    best = min(range(len(angles)), key=angles.__getitem__)
+    return BirthInfo(birth=birth, planet_index=best, moon=moon, planet_angle=angles[best])
 
 
 def birth_info(birth: date) -> BirthInfo:
-    """หาดาวประจำตัว: ดาวเคราะห์ที่อยู่ใกล้ดวงจันทร์ที่สุดบนท้องฟ้า ณ วันเกิด"""
+    """หาดาวประจำตัว โดยคำนวณตำแหน่งดาวในเครื่องด้วย astronomy-engine (ไม่ใช้อินเทอร์เน็ต)"""
     t = to_astronomy_time(birth)
     moon = astronomy.GeoVector(astronomy.Body.Moon, t, True)
+    planets = [astronomy.GeoVector(body, t, True) for body in PLANET_BODIES]
+    return pick_planet(birth, moon, planets)
 
-    angles = [
-        astronomy.AngleBetween(moon, astronomy.GeoVector(body, t, True))
-        for body in PLANET_BODIES
-    ]
-    best = min(range(len(angles)), key=angles.__getitem__)
 
-    return BirthInfo(
-        birth=birth,
-        planet_index=best,
-        moon=moon,
-        planet_angle=angles[best],
-    )
+def birth_infos_from_api(births: list[date]) -> list[BirthInfo]:
+    """หาดาวประจำตัวของทุกคน โดยขอตำแหน่งดาวจาก NASA JPL Horizons API
+
+    Raises:
+        HorizonsPositionError: เมื่อขอข้อมูลจาก API ไม่สำเร็จ
+    """
+    from api.horizons_positions import fetch_sky_positions
+
+    sky = fetch_sky_positions([birth_moment(birth) for birth in births])
+    infos = []
+    for i, birth in enumerate(births):
+        t = to_astronomy_time(birth)
+        moon = vector_from_sky(*sky["Moon"][i], t)
+        planets = [vector_from_sky(*sky[name][i], t) for name, _, _ in PLANETS]
+        infos.append(pick_planet(birth, moon, planets))
+    return infos
+
+
+def load_birth_infos(births: list[date]) -> tuple[list[BirthInfo], str | None]:
+    """ใช้ข้อมูลจาก API ก่อน ถ้าไม่สำเร็จค่อยคำนวณในเครื่อง
+
+    คืน (ข้อมูลของทุกคน, เหตุผลที่ใช้ API ไม่ได้) — เหตุผลเป็น None แปลว่าข้อมูลมาจาก API
+    """
+    try:
+        from api.horizons_positions import HorizonsPositionError
+    except ImportError:  # ยังไม่ได้ติดตั้ง requests
+        return [birth_info(birth) for birth in births], "ไม่พบไลบรารี requests"
+
+    try:
+        return birth_infos_from_api(births), None
+    except HorizonsPositionError as error:
+        return [birth_info(birth) for birth in births], str(error)
 
 
 # สูตรคะแนนและเกณฑ์ผลลัพธ์
@@ -224,19 +267,29 @@ def show_person(label: str, info: BirthInfo) -> None:
     print(f"     อยู่ห่างดวงจันทร์ {info.planet_angle:.1f}° ตอนเกิด · {info.planet_trait}")
 
 
-def show_result(a: BirthInfo, b: BirthInfo, result: dict) -> None:
+def show_data_source(fallback_reason: str | None) -> None:
+    """บอกผู้ใช้ว่าตำแหน่งดาวมาจากไหน"""
+    if fallback_reason is None:
+        print("  📡 ตำแหน่งดวงจันทร์และดาวจาก NASA JPL Horizons API")
+    else:
+        print(f"  ⚠️  ใช้ NASA JPL Horizons API ไม่ได้ ({fallback_reason})")
+        print("     จึงคำนวณตำแหน่งดาวในเครื่องด้วย astronomy-engine แทน (ผลเหมือนกัน)")
+
+
+def show_result(a: BirthInfo, b: BirthInfo, result: dict, fallback_reason: str | None = None) -> None:
     print("\n" + "=" * 52)
     print("  🔭 COSMIC COMPATIBILITY RESULT")
     print("=" * 52)
     show_person("คุณ", a)
     show_person("เพื่อน", b)
     print("-" * 52)
-    print(f"  ดาวห่างกัน {result['gap']} ลำดับ · ดวงจันทร์ห่างกัน {result['moonAngle']:.1f}°")
     print(f"  ความเข้ากันได้: {result['score']}%")
     print(f"  ผลลัพธ์: {result['title']}")
     print(f"  {result['description']}")
+    print("-" * 52)
+    show_data_source(fallback_reason)
     print("=" * 52)
-    print("  * Cosmic Compatibility ทำขึ้นเพื่อความสนุก ไม่ใช่คำทำนายนะคับ")
+    print("  * Cosmic Compatibility ทำขึ้นเพื่อความสนุก ไม่ใช่คำทำนายนะคับ!!!")
     print()
 
 
@@ -248,10 +301,12 @@ def run_compatibility() -> None:
     print("ตอนคุณเกิด มีดาวดวงหนึ่งอยู่เคียงข้างดวงจันทร์")
     print("มาดูกันว่าดาวของคุณกับเพื่อนเข้ากันแค่ไหน\n")
 
-    a = birth_info(ask_birth("คุณ"))
-    b = birth_info(ask_birth("เพื่อน"))
+    births = [ask_birth("คุณ"), ask_birth("เพื่อน")]
 
-    show_result(a, b, calculate_compatibility(a, b))
+    print("\nกำลังดึงตำแหน่งดวงจันทร์และดาวจาก NASA JPL Horizons ...")
+    (a, b), fallback_reason = load_birth_infos(births)
+
+    show_result(a, b, calculate_compatibility(a, b), fallback_reason)
 
 
 # ทำให้ทดสอบไฟล์นี้เดี่ยว ๆ ได้ด้วย: python -m features.compatibility
