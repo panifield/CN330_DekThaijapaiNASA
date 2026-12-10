@@ -7,4 +7,5 @@ requests>=2.31,<3
 # ใช้อ่าน NASA_API_KEY จากไฟล์ .env
 python-dotenv>=1.0,<2
 
-astronomy-engine
+# ใช้คำนวณตำแหน่งดาวในเครื่องเมื่อ API ล่ม (คนที่ 3: features/compatibility.py)
+astronomy-engine>=2.1,<3
