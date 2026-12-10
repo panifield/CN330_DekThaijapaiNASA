@@ -30,7 +30,7 @@
 - [x] **คนที่ 4:** สร้าง `requirements.txt` เวอร์ชันเริ่มต้น
 - [x] **คนที่ 2:** สมัคร/ขอ NASA API Key และบันทึกไว้เฉพาะใน `.env` ภายในเครื่อง
 - [ ] **คนที่ 2:** ทดลองเรียก NASA APOD API และสรุป endpoint/ตัวแปรแวดล้อมที่ต้องใช้ให้ Leader
-- [ ] **คนที่ 3:** ออกแบบสูตรคะแนนและเกณฑ์ผลลัพธ์ Compatibility
+- [x] **คนที่ 3:** ออกแบบสูตรคะแนนและเกณฑ์ผลลัพธ์ Compatibility
 - [x] **คนที่ 4:** รวบรวมค่า orbital period ของดาวเคราะห์ทั้ง 8 ดวง พร้อมแหล่งอ้างอิงสำหรับการคำนวณ
 
 **เสร็จ Phase นี้ก่อน:** Leader มี CLI เริ่มต้น, ทีมรู้รูปแบบการเชื่อมฟีเจอร์, และ NASA API ใช้งานได้
@@ -59,12 +59,12 @@
 
 ### คนที่ 3 — Cosmic Compatibility
 
-- [ ] สร้าง `features/compatibility.py`
-- [ ] รับและตรวจสอบวันเกิดของผู้ใช้ 2 คน
-- [ ] คำนวณ Compatibility score
-- [ ] แสดงผลตามเกณฑ์: Cosmic Soulmates / Perfect Orbit / Distant Stars / Different Galaxies
-- [ ] เพิ่มข้อความอธิบายหรือชื่อคู่ดาว
-- [ ] ทดสอบวันเกิดหลายกรณี รวมถึง input ผิด
+- [x] สร้าง `features/compatibility.py`
+- [x] รับและตรวจสอบวันเกิดของผู้ใช้ 2 คน
+- [x] คำนวณ Compatibility score
+- [x] แสดงผลตามเกณฑ์: Cosmic Soulmates / Perfect Orbit / Distant Stars / Different Galaxies
+- [x] เพิ่มข้อความอธิบายหรือชื่อคู่ดาว
+- [x] ทดสอบวันเกิดหลายกรณี รวมถึง input ผิด
 - [ ] สร้าง `AUTHORS` และเลือก/เพิ่ม `LICENSE`
 - [ ] เปิด PR: `feature/compatibility` → `main`
 
