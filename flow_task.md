@@ -82,7 +82,7 @@
 - [x] สร้าง `Dockerfile`
 - [x] สร้าง `compose.yml`
 - [x] ทดสอบรันแอปใน Docker
-- [ ] เปิด PR: `feature/cosmic-age` → `main`
+- [x] เปิด PR: `feature/cosmic-age` → `main`
 
 ## Phase 3 — รวมระบบและทดสอบ (วัน 4–5)
 
@@ -93,7 +93,7 @@
 - [x] **ทุกคน:** ทดสอบคำสั่ง `help` และ `list`
 - [x] **ทุกคน:** ทดสอบทั้ง 4 ฟีเจอร์ด้วย input ปกติและ input ผิด
 - [ ] **คนที่ 2:** ทดสอบ error ของ NASA API/ไม่มี API key
-- [ ] **คนที่ 4:** ทดสอบ `docker compose up --build` และแจ้งปัญหา dependency ให้ทีม
+- [x] **คนที่ 4:** ทดสอบ `docker compose build` + `docker compose run --rm app <คำสั่ง>` และแจ้งปัญหา dependency ให้ทีม
 - [ ] **คนที่ 1 — Leader:** ยืนยันว่าโปรแกรมรันจาก CLI และจาก Docker ได้ก่อน freeze โค้ด
 
 ## Phase 4 — เอกสารและส่งงาน (วันสุดท้าย)
@@ -101,7 +101,7 @@
 - [ ] **คนที่ 1:** เขียน README ส่วน Overview, โครงสร้างโปรเจกต์, วิธีติดตั้ง และตัวอย่างการใช้ทุกคำสั่ง
 - [x] **คนที่ 2:** เติม README ส่วน NASA APOD Basic API, API key แบบ optional และการตั้งค่า `NASA_API_KEY` ใน `.env`
 - [ ] **คนที่ 3:** ตรวจ `AUTHORS` ให้มีสมาชิกครบ และตรวจ `LICENSE`
-- [ ] **คนที่ 4:** ตรวจ `requirements.txt`, `.gitignore`, `.gitattributes`, `Dockerfile`, `compose.yml`
+- [x] **คนที่ 4:** ตรวจ `requirements.txt`, `.gitignore`, `.gitattributes`, `Dockerfile`, `compose.yml`
 - [ ] **ทุกคน:** ตรวจว่า repository ไม่มี `venv/`, `.env`, API key หรือไฟล์ขยะ
 - [ ] **ทุกคน:** ตรวจ README ตั้งแต่ clone → install → run ได้จริงตามคำสั่งที่เขียน
 - [ ] **คนที่ 1 — Leader:** ตรวจ deliverables รอบสุดท้ายและ merge ทุกอย่างเข้า `main`
