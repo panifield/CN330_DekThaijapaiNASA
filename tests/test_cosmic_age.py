@@ -61,6 +61,28 @@ class ParseBirthDateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "เก่าเกิน"):
             parse_birth_date("1800-01-01", TODAY)
 
+    def test_buddhist_year_is_converted(self):
+        # TODAY = 2026-12-09 = พ.ศ. 2569-12-09
+        cases = {
+            "2547-05-12": date(2004, 5, 12),
+            "2547-02-29": date(2004, 2, 29),  # 2004 เป็นปีอธิกสุรทิน
+            "2569-12-09": TODAY,
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(parse_birth_date(text, TODAY), expected)
+
+    def test_buddhist_year_validation(self):
+        cases = {
+            "2546-02-29": "อยู่จริง",  # 2003 ไม่ใช่ปีอธิกสุรทิน
+            "2569-12-10": "อนาคต",
+            "2400-01-01": "เก่าเกิน",  # = ค.ศ. 1857
+            "2399-01-01": "อนาคต",  # ต่ำกว่า 2400 ยังถือเป็น ค.ศ.
+        }
+        for text, message in cases.items():
+            with self.subTest(text=text), self.assertRaisesRegex(ValueError, message):
+                parse_birth_date(text, TODAY)
+
 
 class AgeCalculationTests(unittest.TestCase):
     def test_earth_days(self):

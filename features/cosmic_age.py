@@ -40,6 +40,11 @@ PLANET_THAI_NAMES: dict[str, str] = {
 
 DATE_FORMAT_HINT = "YYYY-MM-DD"
 MAX_AGE_YEARS = 150
+
+# ปี พ.ศ. = ปี ค.ศ. + 543 — ปีที่ >= 2400 ถือว่าเป็น พ.ศ. (ใช้เกณฑ์เดียวกับ birth-year และ compatibility)
+BUDDHIST_ERA_OFFSET = 543
+BUDDHIST_YEAR_THRESHOLD = 2400
+
 _DATE_PATTERN = re.compile(r"^(\d{4})-(\d{1,2})-(\d{1,2})$")
 
 
@@ -55,15 +60,20 @@ class PlanetInfo:
 def parse_birth_date(text: str, today: date) -> date:
     """แปลงข้อความ YYYY-MM-DD เป็น date และตรวจสอบความถูกต้อง.
 
+    รับได้ทั้งปี ค.ศ. และ พ.ศ. — ถ้าปี >= BUDDHIST_YEAR_THRESHOLD จะลบ 543 ให้อัตโนมัติ
+    (ลบก่อนสร้าง date เพื่อให้ 29 ก.พ. ตรวจกับปี ค.ศ. ที่ถูกต้อง เช่น 2547 → 2004)
+
     Raises:
         ValueError: เมื่อรูปแบบผิด, วันที่ไม่มีอยู่จริง, เป็นวันในอนาคต
             หรือเก่าเกินกว่า MAX_AGE_YEARS ปี
     """
     match = _DATE_PATTERN.match(text.strip())
     if match is None:
-        raise ValueError(f"รูปแบบวันที่ไม่ถูกต้อง กรุณากรอกเป็น {DATE_FORMAT_HINT} เช่น 2004-05-12")
+        raise ValueError(f"รูปแบบวันที่ไม่ถูกต้อง กรุณากรอกเป็น {DATE_FORMAT_HINT} เช่น 2004-05-12 หรือ 2547-05-12")
 
     year, month, day = (int(part) for part in match.groups())
+    if year >= BUDDHIST_YEAR_THRESHOLD:
+        year -= BUDDHIST_ERA_OFFSET  # พ.ศ. → ค.ศ.
     try:
         birth = date(year, month, day)
     except ValueError:
@@ -172,7 +182,7 @@ def _ask_birth_date(today: date) -> date | None:
     """ถามวันเกิดซ้ำจนกว่าจะถูกต้อง คืน None เมื่อผู้ใช้ต้องการออก."""
     while True:
         try:
-            text = input(f"กรอกวันเกิดของคุณ ({DATE_FORMAT_HINT}) หรือพิมพ์ q เพื่อออก: ")
+            text = input(f"กรอกวันเกิดของคุณ ({DATE_FORMAT_HINT} ปี ค.ศ. หรือ พ.ศ.) หรือพิมพ์ q เพื่อออก: ")
         except (EOFError, KeyboardInterrupt):
             print()
             return None
@@ -215,7 +225,8 @@ def run_cosmic_age(today: date | None = None) -> None:
     days = earth_days_since(birth, today)
     ages = calculate_planet_ages(days, info.periods)
 
-    print(f"\nเกิดวันที่ {birth.isoformat()} — คุณมีชีวิตบนโลกมาแล้ว {days:,} วัน\n")
+    buddhist_year = birth.year + BUDDHIST_ERA_OFFSET
+    print(f"\nเกิดวันที่ {birth.isoformat()} (พ.ศ. {buddhist_year}) — คุณมีชีวิตบนโลกมาแล้ว {days:,} วัน\n")
     print(format_age_table(days, info))
     print('* "วัน" ในตารางนับเป็นวันบนโลก')
     _print_data_source(info, today)
