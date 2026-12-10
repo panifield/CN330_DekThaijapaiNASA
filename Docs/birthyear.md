@@ -75,7 +75,20 @@ cd C:\working\cn330\g01
 python -c "from features.birth_year import run_birth_year; run_birth_year()"
 ```
 
-### 2.2 วิธีกรอกวันเกิด
+### 2.2 รันผ่าน Docker
+
+ต้องติดตั้งและเปิดใช้งาน Docker Desktop (หรือ Docker Engine ที่รองรับ Docker Compose) ก่อน แล้วรันคำสั่งจากโฟลเดอร์หลักของโปรเจกต์:
+
+```powershell
+docker compose build
+docker compose run --rm app birth-year
+```
+
+คำสั่งแรกใช้ build image ส่วนคำสั่งที่สองเริ่มฟีเจอร์ Birth Year ใน container และเปิดรับ input จาก Terminal ให้กรอกวันเกิดตาม prompt ที่แสดง
+
+ใช้ `docker compose run` แทน `docker compose up` เพราะฟีเจอร์ต้องรับ input แบบโต้ตอบจากคีย์บอร์ด หากมีไฟล์ `.env` ค่าในไฟล์จะถูกส่งเข้า container ตามการตั้งค่าใน `compose.yml`; อย่า commit ไฟล์ `.env` ลง Git
+
+### 2.3 วิธีกรอกวันเกิด
 
 โปรแกรมรองรับวันเกิด 2 รูปแบบ
 
@@ -100,7 +113,7 @@ python -c "from features.birth_year import run_birth_year; run_birth_year()"
 
 พิมพ์ `q` เพื่อออกจากฟีเจอร์
 
-### 2.3 ตัวอย่างผลลัพธ์จริงจากการทดสอบ CLI
+### 2.4 ตัวอย่างผลลัพธ์จริงจากการทดสอบ CLI
 
 ตัวอย่างนี้ใช้วันเกิด `2000-01-02` ซึ่งทดสอบกับ NASA API จริงแล้ว
 
