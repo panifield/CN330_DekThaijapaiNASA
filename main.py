@@ -31,13 +31,50 @@ FEATURES = {
 }
 
 
+USAGE_GUIDE = """
+COSMIC YOU — คู่มือคำสั่ง CLI
+===============================
+
+เริ่มต้นบนเครื่อง (Python)
+  1. python3 -m venv .venv
+  2. source .venv/bin/activate             # Windows: .venv\\Scripts\\Activate.ps1
+  3. python3 -m pip install -r requirements.txt
+  4. cp .env.example .env                   # ใส่ NASA_API_KEY สำหรับข้อมูล NeoWs แบบสด
+
+คำสั่ง Python
+  python3 main.py help                       แสดงคู่มือนี้
+  python3 main.py list                       แสดงรายการฟีเจอร์
+  python3 main.py cosmic-twin                Quiz ดาวคู่ใจ 9 ดวงจากข้อมูล NASA NeoWs
+  python3 main.py birth-year                 ภาพ APOD ตามวันเกิด
+  python3 main.py compatibility              ความเข้ากันได้ของวันเกิด 2 คน
+  python3 main.py cosmic-age                 อายุบนดาวเคราะห์ 8 ดวง
+
+คำสั่ง Docker
+  docker compose build                       สร้าง image และติดตั้ง dependencies
+  docker compose build --no-cache            สร้างใหม่ทั้งหมด ใช้สำหรับ final test
+  docker compose run --rm app help           แสดงคู่มือผ่าน container
+  docker compose run --rm app list           แสดงรายการฟีเจอร์ผ่าน container
+  docker compose run --rm app cosmic-twin    เล่น Quiz ผ่าน container
+  docker compose run --rm app birth-year     ใช้ Birth Year ผ่าน container
+  docker compose run --rm app compatibility  ใช้ Compatibility ผ่าน container
+  docker compose run --rm app cosmic-age     ใช้ Cosmic Age ผ่าน container
+
+หมายเหตุ
+  - ใช้ `docker compose run --rm` สำหรับทุกฟีเจอร์ เพราะโปรแกรมรับ input
+    จากคีย์บอร์ด; `--rm` จะลบ container ชั่วคราวหลังจบงาน
+  - ไม่จำเป็นต้องมี .env เพื่อรันทุกคำสั่ง แต่ Cosmic Twin จะใช้ข้อมูลตัวอย่าง
+    แทนข้อมูลสดหากไม่มี NASA_API_KEY หรือเชื่อมต่อ NeoWs ไม่ได้
+  - ห้าม commit ไฟล์ .env หรือ API key ขึ้น GitHub
+""".strip()
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Create the shared CLI parser."""
     parser = argparse.ArgumentParser(
         prog="cosmic-you",
         description="COSMIC YOU — สำรวจจักรวาลในแบบของคุณ",
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="ใช้ 'python main.py help' เพื่อดูคำสั่งทั้งหมด",
+        epilog="ใช้ 'python3 main.py help' เพื่อดูคู่มือ Python และ Docker แบบเต็ม",
     )
     subcommands = parser.add_subparsers(dest="command", title="คำสั่งที่ใช้ได้")
 
@@ -57,6 +94,11 @@ def show_feature_list() -> None:
     for name, feature in FEATURES.items():
         print(f"- {name:<15} {feature['description']}")
     print()
+
+
+def show_usage_guide() -> None:
+    """Print the complete local and Docker command guide."""
+    print(f"\n{USAGE_GUIDE}\n")
 
 
 def run_feature(command: str) -> int:
@@ -85,8 +127,11 @@ def main() -> int:
     parser = build_parser()
     arguments = parser.parse_args()
 
-    if arguments.command in (None, "help"):
+    if arguments.command is None:
         parser.print_help()
+        return 0
+    if arguments.command == "help":
+        show_usage_guide()
         return 0
     if arguments.command == "list":
         show_feature_list()
