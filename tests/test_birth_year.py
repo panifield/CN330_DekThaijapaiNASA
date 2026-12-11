@@ -31,9 +31,9 @@ def test_show_birth_apod_prints_article_and_direct_image_urls(monkeypatch, capsy
     assert "A Sample APOD" in output
     assert "2000-01-02" in output
     assert "A sample explanation." in output
-    assert "บทความ APOD : https://science.nasa.gov/apod/sample/" in output
-    assert "URL ภาพ     : https://images.nasa.gov/sample.jpg" in output
-    assert "URL ภาพ     : https://science.nasa.gov/apod/sample/" not in output
+    assert "NASA APOD article   : https://science.nasa.gov/apod/sample/" in output
+    assert "Direct image URL    : https://images.nasa.gov/sample.jpg" in output
+    assert "Direct image URL    : https://science.nasa.gov/apod/sample/" not in output
 
 
 def test_show_birth_apod_strips_html_from_explanation(monkeypatch, capsys):
@@ -56,7 +56,11 @@ def test_show_birth_apod_strips_html_from_explanation(monkeypatch, capsys):
     assert "observed carefully." in output
     assert "<strong>" not in output
     assert "<a href=" not in output
-    assert "https://example.com" not in output
+    story = output.split("THE STORY BEHIND THE IMAGE", 1)[1].split(
+        "REFERENCES & LINKS", 1
+    )[0]
+    assert "https://example.com" not in story
+    assert "1. near Earth — https://example.com" in output
 
 
 def test_show_birth_apod_preserves_plain_text_explanation(monkeypatch, capsys):
@@ -88,9 +92,9 @@ def test_show_birth_apod_prints_video_url_separately(monkeypatch, capsys):
     assert birth_year.show_birth_apod(date(2000, 1, 2)) is True
 
     output = capsys.readouterr().out
-    assert "บทความ APOD : https://science.nasa.gov/apod/sample/" in output
-    assert "URL วิดีโอ  : https://youtube.com/watch?v=sample" in output
-    assert "URL ภาพ" not in output
+    assert "NASA APOD article   : https://science.nasa.gov/apod/sample/" in output
+    assert "Video URL           : https://youtube.com/watch?v=sample" in output
+    assert "https://images.nasa.gov/sample.jpg" not in output
 
 
 def test_show_birth_apod_does_not_use_article_as_missing_image_url(
@@ -103,8 +107,8 @@ def test_show_birth_apod_does_not_use_article_as_missing_image_url(
     assert birth_year.show_birth_apod(date(2000, 1, 2)) is True
 
     output = capsys.readouterr().out
-    assert "URL ภาพ     : ไม่มี URL ภาพโดยตรง" in output
-    assert "บทความ APOD : https://science.nasa.gov/apod/sample/" in output
+    assert "No direct image available." in output
+    assert "NASA APOD article   : https://science.nasa.gov/apod/sample/" in output
 
 
 @pytest.mark.parametrize(
