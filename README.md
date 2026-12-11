@@ -2,9 +2,7 @@
 
 COSMIC YOU คือโปรแกรม Python แบบ command-line ที่ชวนผู้ใช้สำรวจจักรวาลในมุมสนุก ๆ ผ่าน 4 ฟีเจอร์ ได้แก่ แบบทดสอบ Cosmic Twin, ภาพดาราศาสตร์ในวันเกิดจาก NASA, การวิเคราะห์ Cosmic Compatibility และอายุบนดาวเคราะห์ต่าง ๆ
 
-โปรเจกต์นี้ใช้ **NASA Astronomy Picture of the Day (APOD) API** สำหรับฟีเจอร์ Birth Year โดยฟีเจอร์อื่นเป็นการคำนวณหรือแบบทดสอบเพื่อความบันเทิง
-
-> สถานะ: อยู่ระหว่างพัฒนา — คำสั่งและฟีเจอร์ด้านล่างคือ interface ที่ทีมตกลงจะพัฒนา
+โปรเจกต์เชื่อมกับ NASA APIs เพื่อใช้ข้อมูลจริง ได้แก่ NASA NeoWs สำหรับ Cosmic Twin, APOD สำหรับ Birth Year และ JPL Horizons สำหรับ Compatibility/Cosmic Age โดยฟีเจอร์แนวบุคลิกและความสัมพันธ์จัดทำเพื่อความบันเทิงเท่านั้น
 
 ## ฟีเจอร์
 
@@ -28,16 +26,18 @@ CN330_DekThaijapaiNASA/
 │   ├── compatibility.py       # Cosmic Compatibility
 │   └── cosmic_age.py          # Cosmic Age
 ├── api/
-│   └── nasa_api.py            # ตัวเรียก NASA APOD API
-├── utils/
-│   └── validators.py          # ตัวช่วยตรวจสอบ input (ผู้ดูแลจะตกลงร่วมกัน)
+│   ├── nasa_neows.py          # NASA NeoWs: ข้อมูล asteroid สำหรับ Cosmic Twin
+│   ├── nasa_api.py            # NASA APOD API สำหรับ Birth Year
+│   ├── horizons_positions.py  # JPL Horizons: ตำแหน่งดาวสำหรับ Compatibility
+│   └── jpl_horizons.py        # JPL Horizons: ข้อมูลดาวสำหรับ Cosmic Age
+├── tests/                     # Automated tests ของแต่ละฟีเจอร์
 ├── requirements.txt
 ├── Dockerfile
 ├── compose.yml
 └── .env                       # เก็บ API key เฉพาะในเครื่อง — ห้าม commit
 ```
 
-## เริ่มต้นใช้งาน
+## เริ่มต้นใช้งานบนเครื่อง
 
 ต้องติดตั้ง Python 3.10 ขึ้นไปและ Git ก่อน
 
@@ -55,21 +55,23 @@ pip install -r requirements.txt
 .venv\Scripts\Activate.ps1
 ```
 
-## NASA APOD API
+## ตั้งค่า NASA API Key
 
-ฟีเจอร์ `birth-year` ใช้ NASA APOD Basic API ผ่าน HTTP GET โดยระบุวันที่ใน path รูปแบบ `YYMMDD`:
+คัดลอกไฟล์ตัวอย่างเป็น `.env` ก่อน:
 
-```text
-https://science.nasa.gov/wp-json/wp/v2/apod-basic/{YYMMDD}
+```bash
+cp .env.example .env
 ```
 
-API key เป็น optional สำหรับ implementation ปัจจุบัน หากต้องการกำหนด key ให้ใส่ `NASA_API_KEY` ในไฟล์ `.env` ที่ root:
+จากนั้นใส่ key ของตนเอง:
 
 ```dotenv
 NASA_API_KEY=ใส่_API_key_ของคุณที่นี่
 ```
 
-หากไม่กำหนดหรือเว้นค่าว่าง ระบบจะส่ง request โดยไม่มี API key 
+`cosmic-twin` ใช้ key นี้กับ NASA NeoWs เพื่อดึงข้อมูล asteroid แบบสด แล้วสร้างคำถามทั้ง 6 ข้อจากชื่อ ขนาด ระยะใกล้สุด และสถานะความเสี่ยงของวัตถุในวันนั้น หากไม่มี key หรือ API ใช้งานไม่ได้ โปรแกรมจะใช้ข้อมูลตัวอย่างที่ระบุชัดเจน และ Quiz ยังเล่นได้
+
+`birth-year` เรียก NASA APOD Basic API เพื่อค้นหาภาพตามวันเกิด ส่วน `compatibility` และ `cosmic-age` เรียก NASA JPL Horizons ซึ่งเป็น public API ที่ไม่ต้องใช้ key และมี fallback เมื่อ API ใช้งานไม่ได้
 
 ### ข้อควรระวัง
 
@@ -80,28 +82,69 @@ NASA_API_KEY=ใส่_API_key_ของคุณที่นี่
 - ตรวจสอบว่า .env ถูกเพิ่มไว้ใน .gitignore แล้ว
 
 
-## วิธีใช้
+## คำสั่ง CLI บนเครื่อง
 
-เมื่อพัฒนาเสร็จ ให้เรียกโปรแกรมด้วยรูปแบบนี้:
+หลัง activate virtual environment แล้ว ใช้คำสั่งเหล่านี้:
 
 ```bash
-python main.py help
-python main.py list
-python main.py cosmic-twin
-python main.py birth-year
-python main.py compatibility
-python main.py cosmic-age
+python3 main.py help
+python3 main.py list
+python3 main.py cosmic-twin
+python3 main.py birth-year
+python3 main.py compatibility
+python3 main.py cosmic-age
 ```
 
-`cosmic-twin` ใช้ `NASA_API_KEY` เพื่อเรียก NASA NeoWs แล้วสร้างคำถามทั้ง 6 ข้อจากข้อมูล asteroid ที่เข้าใกล้โลกในวันนั้น เช่น ชื่อ ขนาด ระยะใกล้สุด และสถานะความเสี่ยง หากไม่มี key หรือ API ใช้งานไม่ได้ จะใช้ข้อมูลตัวอย่างที่โปรแกรมระบุชัดเจนเพื่อให้ Quiz ยังเล่นได้
+| คำสั่ง | สิ่งที่ทำ | ข้อมูลที่ต้องกรอก |
+| --- | --- | --- |
+| `help` | แสดงคู่มือคำสั่ง Python และ Docker | ไม่มี |
+| `list` | แสดงฟีเจอร์ทั้งหมดของแอป | ไม่มี |
+| `cosmic-twin` | ตอบ Quiz 6 ข้อเพื่อหาดาวคู่ใจ | เลือก `1–6` ต่อข้อ หรือ `q` เพื่อออก |
+| `birth-year` | ดู APOD ตามวันเกิด | `YYYY-MM-DD` หรือ `DD/MM/YYYY` |
+| `compatibility` | เปรียบเทียบวันเกิด 2 คน | `DD/MM/YYYY` สองครั้ง |
+| `cosmic-age` | คำนวณอายุบนดาวทั้ง 8 ดวง | `YYYY-MM-DD` |
 
 ## ใช้งานด้วย Docker
 
-หลังจากเพิ่ม `Dockerfile` และ `compose.yml` แล้ว ให้รัน:
+Docker จะสร้าง Python environment และติดตั้ง dependencies ให้ ไม่ต้องสร้าง virtual environment เอง
 
 ```bash
-docker compose up --build
+docker compose build
 ```
+
+โปรเจกต์เป็น interactive CLI จึงใช้ `docker compose run --rm` แทน `docker compose up` เพื่อส่ง input จากคีย์บอร์ดเข้าโปรแกรม:
+
+```bash
+docker compose run --rm app help
+docker compose run --rm app list
+docker compose run --rm app cosmic-twin
+docker compose run --rm app birth-year
+docker compose run --rm app compatibility
+docker compose run --rm app cosmic-age
+```
+
+ความหมายของคำสั่ง:
+
+- `docker compose build` สร้าง image ชื่อ `cosmic-you` และติดตั้ง package จาก `requirements.txt`
+- `docker compose run app <command>` สร้าง container เพื่อรันคำสั่ง CLI หนึ่งครั้ง
+- `--rm` ลบ container ชั่วคราวเมื่อโปรแกรมจบ จึงไม่เกิด container ค้างจำนวนมาก
+- `stdin_open: true` และ `tty: true` ใน `compose.yml` ทำให้พิมพ์คำตอบ Quiz/วันเกิดได้
+
+### ทดสอบเหมือนเครื่องใหม่ก่อนส่ง
+
+รัน build โดยไม่ใช้ cache แล้วลองทุกคำสั่ง:
+
+```bash
+docker compose build --no-cache
+docker compose run --rm app help
+docker compose run --rm app list
+docker compose run --rm app cosmic-twin
+docker compose run --rm app birth-year
+docker compose run --rm app compatibility
+docker compose run --rm app cosmic-age
+```
+
+ถ้าจะทดสอบแบบเดียวกับอาจารย์ ให้ clone repository ใหม่ลงโฟลเดอร์อื่น แล้วรันคำสั่ง Docker ชุดเดียวกันจากโฟลเดอร์นั้น โดยสร้าง `.env` จาก `.env.example` ก่อนหากต้องการใช้ข้อมูล NeoWs แบบสด
 
 ## ข้อตกลงการพัฒนา
 

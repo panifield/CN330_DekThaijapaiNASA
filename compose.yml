@@ -10,6 +10,6 @@ services:
     image: cosmic-you
     env_file:
       - path: .env
-        required: false # รันได้แม้ยังไม่มี .env (แต่ birth-year จะต้องใช้ NASA_API_KEY)
+        required: false # รันได้แม้ไม่มี .env; cosmic-twin จะใช้ข้อมูลตัวอย่างแทน NeoWs แบบสด
     stdin_open: true
     tty: true
