@@ -2,9 +2,7 @@
 
 COSMIC YOU คือโปรแกรม Python แบบ command-line ที่ชวนผู้ใช้สำรวจจักรวาลในมุมสนุก ๆ ผ่าน 4 ฟีเจอร์ ได้แก่ แบบทดสอบ Cosmic Twin, ภาพดาราศาสตร์ในวันเกิดจาก NASA, การวิเคราะห์ Cosmic Compatibility และอายุบนดาวเคราะห์ต่าง ๆ
 
-โปรเจกต์นี้ใช้ **NASA Astronomy Picture of the Day (APOD) API** สำหรับฟีเจอร์ Birth Year โดยฟีเจอร์อื่นเป็นการคำนวณหรือแบบทดสอบเพื่อความบันเทิง
-
-> สถานะ: อยู่ระหว่างพัฒนา — คำสั่งและฟีเจอร์ด้านล่างคือ interface ที่ทีมตกลงจะพัฒนา
+โปรเจกต์เชื่อมกับ NASA APIs เพื่อใช้ข้อมูลจริง ได้แก่ NASA NeoWs สำหรับ Cosmic Twin, APOD สำหรับ Birth Year และ JPL Horizons สำหรับ Compatibility/Cosmic Age โดยฟีเจอร์แนวบุคลิกและความสัมพันธ์จัดทำเพื่อความบันเทิงเท่านั้น
 
 ## ฟีเจอร์
 
@@ -28,9 +26,11 @@ CN330_DekThaijapaiNASA/
 │   ├── compatibility.py       # Cosmic Compatibility
 │   └── cosmic_age.py          # Cosmic Age
 ├── api/
-│   └── nasa_api.py            # ตัวเรียก NASA APOD API
-├── utils/
-│   └── validators.py          # ตัวช่วยตรวจสอบ input (ผู้ดูแลจะตกลงร่วมกัน)
+│   ├── nasa_neows.py          # NASA NeoWs: ข้อมูล asteroid สำหรับ Cosmic Twin
+│   ├── nasa_api.py            # NASA APOD API สำหรับ Birth Year
+│   ├── horizons_positions.py  # JPL Horizons: ตำแหน่งดาวสำหรับ Compatibility
+│   └── jpl_horizons.py        # JPL Horizons: ข้อมูลดาวสำหรับ Cosmic Age
+├── tests/                     # Automated tests ของแต่ละฟีเจอร์
 ├── requirements.txt
 ├── Dockerfile
 ├── compose.yml
@@ -70,6 +70,8 @@ NASA_API_KEY=ใส่_API_key_ของคุณที่นี่
 ```
 
 `cosmic-twin` ใช้ key นี้กับ NASA NeoWs เพื่อดึงข้อมูล asteroid แบบสด แล้วสร้างคำถามทั้ง 6 ข้อจากชื่อ ขนาด ระยะใกล้สุด และสถานะความเสี่ยงของวัตถุในวันนั้น หากไม่มี key หรือ API ใช้งานไม่ได้ โปรแกรมจะใช้ข้อมูลตัวอย่างที่ระบุชัดเจน และ Quiz ยังเล่นได้
+
+`birth-year` เรียก NASA APOD Basic API เพื่อค้นหาภาพตามวันเกิด ส่วน `compatibility` และ `cosmic-age` เรียก NASA JPL Horizons ซึ่งเป็น public API ที่ไม่ต้องใช้ key และมี fallback เมื่อ API ใช้งานไม่ได้
 
 ### ข้อควรระวัง
 

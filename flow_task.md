@@ -94,16 +94,16 @@
 - [x] **ทุกคน:** ทดสอบทั้ง 4 ฟีเจอร์ด้วย input ปกติและ input ผิด
 - [x] **คนที่ 2:** ทดสอบ error ของ NASA API/ไม่มี API key
 - [x] **คนที่ 4:** ทดสอบ `docker compose build` + `docker compose run --rm app <คำสั่ง>` และแจ้งปัญหา dependency ให้ทีม
-- [ ] **คนที่ 1 — Leader:** ยืนยันว่าโปรแกรมรันจาก CLI และจาก Docker ได้ก่อน freeze โค้ด
+- [x] **คนที่ 1 — Leader:** ยืนยันว่าโปรแกรมรันจาก CLI และจาก Docker ได้ก่อน freeze โค้ด
 
 ## Phase 4 — เอกสารและส่งงาน (วันสุดท้าย)
 
-- [ ] **คนที่ 1:** เขียน README ส่วน Overview, โครงสร้างโปรเจกต์, วิธีติดตั้ง และตัวอย่างการใช้ทุกคำสั่ง
+- [x] **คนที่ 1:** เขียน README ส่วน Overview, โครงสร้างโปรเจกต์, วิธีติดตั้ง และตัวอย่างการใช้ทุกคำสั่ง
 - [x] **คนที่ 2:** เติม README ส่วน NASA APOD Basic API, API key แบบ optional และการตั้งค่า `NASA_API_KEY` ใน `.env`
-- [ ] **คนที่ 3:** ตรวจ `AUTHORS` ให้มีสมาชิกครบ และตรวจ `LICENSE`
+- [x] **คนที่ 3:** ตรวจ `AUTHORS` ให้มีสมาชิกครบ และตรวจ `LICENSE`
 - [x] **คนที่ 4:** ตรวจ `requirements.txt`, `.gitignore`, `.gitattributes`, `Dockerfile`, `compose.yml`
-- [ ] **ทุกคน:** ตรวจว่า repository ไม่มี `venv/`, `.env`, API key หรือไฟล์ขยะ
-- [ ] **ทุกคน:** ตรวจ README ตั้งแต่ clone → install → run ได้จริงตามคำสั่งที่เขียน
+- [x] **ทุกคน:** ตรวจว่า repository ไม่มี `venv/`, `.env`, API key หรือไฟล์ขยะ *(ลบ `features/__pycache__/__init__.cpython-315.pyc` ที่เคยถูก track แล้ว; ต้อง commit deletion นี้)*
+- [ ] **ทุกคน:** ตรวจ README ตั้งแต่ clone → install → run ได้จริงตามคำสั่งที่เขียน *(รอ rebuild Docker image และทดสอบใน clone ใหม่)*
 - [ ] **คนที่ 1 — Leader:** ตรวจ deliverables รอบสุดท้ายและ merge ทุกอย่างเข้า `main`
 - [ ] **ทุกคน:** เตรียม presentation 5–10 นาที: API ที่เลือก, ฟีเจอร์, และ contribution ของแต่ละคน
 
